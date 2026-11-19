@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="Yuwantha Rashmika's interactive creative portfolio — software projects, automation ideas, operations, and little experiments.">
+  <meta property="og:title" content="Yuwantha Rashmika — The Lab">
+  <meta property="og:description" content="Building useful things, making small experiments, and having fun with code.">
+  <meta property="og:type" content="website">
+  <title>Yuwantha Rashmika — The Lab</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3.1">
+  <script defer src="data.js?v=3.1"></script>
+  <script defer src="script.js?v=3.1"></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to main content</a>
+  <div id="scrollBar" class="scroll-bar" aria-hidden="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"><span id="cursorLabel"></span></div>
+  <div class="spotlight" aria-hidden="true"></div>
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <div class="system-strip" aria-label="Site status">
+    <div class="container strip-inner">
+      <span><span class="live-dot"></span> CURRENTLY BUILDING THINGS</span>
+      <span class="strip-hide">YUWANTHA / CREATIVE DEV LAB</span>
+      <span>COLOMBO <b id="clock">--:--:--</b></span>
+      <span class="strip-hide">LOCAL TIME · UTC+05:30</span>
+    </div>
+  </div>
+
+  <header class="header container">
+    <a class="logo" href="#home" aria-label="Yuwantha Rashmika, back to home">yuwi<span>_</span><span class="logo-dot">.</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#lab">Work</a><a href="#about">About</a><a href="#experience">Journey</a><a href="#play">Play</a><a href="#contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="themeBtn" type="button" title="Toggle theme" aria-label="Switch to light mode">◐</button>
+      <button class="command-button" id="commandBtn" type="button" title="Command menu (Ctrl/⌘ + K)"><span>⌘</span> K</button>
+      <a class="github-top" target="_blank" rel="noopener noreferrer" href="https://github.com/Yuwi0gg" aria-label="View my GitHub profile">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container" id="home" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <div class="eyebrow enter" style="--delay:.04s"><span class="eyebrow-square"></span> THE PERSONAL PLAYGROUND OF <strong>YUWANTHA RASHMIKA</strong></div>
+        <h1 id="heroTitle" class="hero-title"><span class="line line-one"><span>I build</span><span class="star-type">✳</span></span><span class="line line-two">things<span class="punctuation">.</span></span><span class="line line-three"><em>I make</em> <span class="outlined">them fun.</span></span></h1>
+        <p class="hero-description enter" style="--delay:.37s">Software engineer, tech enthusiast, and professional problem-solver. I turn complicated ideas into <strong>clean websites, clever workflows, and little experiments</strong> that make people smile.</p>
+        <div class="hero-buttons enter" style="--delay:.47s"><a class="primary-button magnetic" href="#lab">Enter the lab <span>↘</span></a><button class="secondary-button magnetic" id="surpriseBtn" type="button">Make some magic <span>✳</span></button></div>
+        <div class="hero-foot enter" style="--delay:.57s"><span class="scroll-line"></span> SCROLL TO EXPLORE <span class="tiny-spark">✦</span><button type="button" id="motionBtn" class="motion-toggle" aria-pressed="true" title="Turn website animations on or off">✳ MOTION: ON</button></div>
+      </div>
+      <div class="hero-visual enter" style="--delay:.29s" aria-label="Animated floating personal identity illustration">
+        <div class="visual-grid" aria-hidden="true"></div>
+        <div class="orbit orbit-one" aria-hidden="true"></div>
+        <div class="orbit orbit-two" aria-hidden="true"></div>
+        <div class="visual-halo" aria-hidden="true"></div>
+        <div class="profile-card" id="profileCard">
+          <div class="profile-card-top"><span>ABOUT THIS HUMAN</span><span class="tiny-pixel">● ● ●</span></div>
+          <div class="profile-symbol">Y<span>R</span><b>✳</b></div>
+          <div class="profile-bottom"><span>ENGINEER<br>MAKER<br>EXPLORER</span><span class="profile-smiley" aria-hidden="true">:)</span></div>
+        </div>
+        <div class="float-note note-code">&lt;build /&gt;</div>
+        <div class="float-note note-data">⚡ curiosity.exe</div>
+        <div class="float-note note-ops">thinking in systems ↗</div>
+        <div class="visual-star star-one" aria-hidden="true">✳</div><div class="visual-star star-two" aria-hidden="true">✦</div>
+        <p class="visual-caption">MOVE YOUR CURSOR / EXPLORE ON MOBILE ✦</p>
+      </div>
+    </section>
+
+    <div class="marquee-wrap" aria-hidden="true"><div class="marquee-text">CODE <b>✳</b> DESIGN <b>✳</b> IDEAS <b>✳</b> AUTOMATION <b>✳</b> PLAY <b>✳</b> CODE <b>✳</b> DESIGN <b>✳</b> IDEAS <b>✳</b> AUTOMATION <b>✳</b> PLAY <b>✳</b></div></div>
+
+    <section class="lab-section section container" id="lab" aria-labelledby="labTitle">
+      <div class="section-top"><span class="section-number">01 / SELECTED WORK</span><span class="section-aside">A COLLECTION OF THINGS I'VE MADE & EXPLORED</span></div>
+      <div class="section-heading-row"><div><span class="mini-kicker">SOME SERIOUS. SOME A LITTLE SILLY.</span><h2 id="labTitle" class="display-title">Welcome to <span>the lab<span class="title-dot">.</span></span></h2></div><p>Watch the wheel spin, or swipe, drag and use the arrows to explore. Tap a card for the full story.</p></div>
+      <div class="orbit-shell">
+        <div class="orbit-viewport" id="orbitViewport" tabindex="0" aria-label="Project carousel. Drag or press left and right arrow keys to browse.">
+          <div class="project-ring" id="projectRing"></div>
+        </div>
+        <div class="orbit-toolbar"><span class="orbit-instruction"><span class="drag-symbol">↔</span> <span id="orbitHelp">DRAG TO SPIN · CLICK TO EXPLORE</span></span><div class="orbit-controls"><span id="orbitIndex" aria-live="polite">01 / 08</span><button class="orbit-arrow" type="button" id="orbitPrev" aria-label="Previous project">←</button><button class="orbit-arrow" type="button" id="orbitNext" aria-label="Next project">→</button></div></div>
+      </div>
+      <p class="lab-note">A mix of live websites, GitHub projects, prototypes, and private work. Where code or demos are public, I’ve linked them.</p>
+    </section>
+
+    <section class="about-section section container" id="about" aria-labelledby="aboutTitle">
+      <div class="section-top"><span class="section-number">02 / THE HUMAN BIT</span><span class="section-aside">NOT JUST LINES OF CODE</span></div>
+      <div class="about-grid">
+        <div class="about-head reveal"><span class="mini-kicker">A QUICK INTRODUCTION</span><h2 class="display-title" id="aboutTitle">Curiosity is<br>my <span>default setting.</span></h2><div class="about-stamp">ALWAYS<br>LEARNING<br><span>↗</span></div></div>
+        <div class="about-text reveal"><p class="larger">Hey, I'm <strong>Yuwantha</strong> — a software engineering graduate with a master's in <strong>IT Applied in Aviation.</strong></p><p>My day-to-day world is healthcare revenue cycle operations: claims, complex workflows, reporting, and solving problems that don't always come with an instruction manual.</p><p>Outside work, I like building web projects and product ideas, exploring automation, and finding ways to make technology more useful (and more enjoyable).</p><div class="quick-facts"><div><span>BASED IN</span><strong>Sri Lanka</strong></div><div><span>INTERESTED IN</span><strong>Web • Products • Automation</strong></div><div><span>ALSO ENJOY</span><strong>Creative experiments</strong></div></div></div>
+      </div>
+    </section>
+
+    <section class="experience-section section container" id="experience" aria-labelledby="experienceTitle">
+      <div class="section-top"><span class="section-number">03 / THE JOURNEY</span><span class="section-aside">DIFFERENT EXPERIENCES, ONE CURIOUS BRAIN</span></div>
+      <div class="experience-layout"><div class="reveal"><span class="mini-kicker">WHERE I'VE BEEN</span><h2 class="display-title" id="experienceTitle">The story <span>so far.</span></h2><p class="experience-intro">From software development to airport digitalization research to healthcare operations — I like understanding how things work, then asking how to improve them.</p><a class="text-link" href="assets/Yuwantha_Rashmika_Automation_RPA_Resume.pdf" download>Download my résumé ↗</a></div>
+        <div class="timeline reveal">
+          <article class="timeline-entry"><span class="timeline-time">2025 — NOW</span><div><h3>RCM Specialist — Operations</h3><p class="timeline-place">Collective Healthcare RCM</p><p>Healthcare claims operations, insurance follow-up, issue resolution, and Excel reporting.</p></div></article>
+          <article class="timeline-entry"><span class="timeline-time">2023 — 2025</span><div><h3>Master's · IT Applied in Aviation</h3><p class="timeline-place">POLITEHNICA University of Bucharest</p><p>Researched airport digitalization and built a QR-based baggage tracking prototype.</p></div></article>
+          <article class="timeline-entry"><span class="timeline-time">2021 — 2022</span><div><h3>Associate Trainee</h3><p class="timeline-place">Collective Healthcare RCM</p><p>Claims correction, insurance collections, and client reporting.</p></div></article>
+          <article class="timeline-entry"><span class="timeline-time">2021</span><div><h3>Software Engineering Intern</h3><p class="timeline-place">Sun Caper Data Co. Ltd</p><p>Worked on e-commerce interfaces, databases, debugging, and Agile/JIRA processes.</p></div></article>
+          <article class="timeline-entry"><span class="timeline-time">2018 — 2022</span><div><h3>Bachelor's · Software Engineering</h3><p class="timeline-place">Sichuan University</p><p>Built a foundation in programming, web development, and systems thinking.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="skills-section section container" id="skills" aria-labelledby="skillsTitle"><div class="section-top"><span class="section-number">04 / TOOLBOX</span><span class="section-aside">ALWAYS ADDING NEW TOOLS</span></div><div class="skills-heading reveal"><div><span class="mini-kicker">MY FAVORITE BUILDING BLOCKS</span><h2 class="display-title" id="skillsTitle">Stuff I <span>work with.</span></h2></div><p>Tools change. A willingness to learn is the part I try to keep constant.</p></div><div class="skills-grid reveal"><div class="skill-card"><div class="skill-icon">&lt;/&gt;</div><h3>Web & code</h3><div class="skill-tags"><span>React</span><span>JavaScript</span><span>HTML / CSS</span><span>Python</span><span>PHP</span><span>Java</span></div></div><div class="skill-card"><div class="skill-icon">⌘</div><h3>Data & systems</h3><div class="skill-tags"><span>SQL</span><span>MySQL</span><span>Supabase</span><span>Excel</span><span>Power BI</span></div></div><div class="skill-card"><div class="skill-icon">✳</div><h3>How I think</h3><div class="skill-tags"><span>Product ideas</span><span>Workflow design</span><span>RCM</span><span>Agile / JIRA</span><span>Problem solving</span></div></div></div></section>
+
+    <section class="play-section section container" id="play" aria-labelledby="playTitle"><div class="section-top"><span class="section-number">05 / TAKE A BREAK</span><span class="section-aside">THIS PART IS JUST FOR FUN</span></div><div class="play-grid"><div class="reveal"><span class="mini-kicker">A LITTLE EASTER EGG</span><h2 class="display-title" id="playTitle">All work?<br><span>Not today.</span></h2><p>Catch as many glowing sparks as you can in 15 seconds. No downloads. No leaderboard drama. Just you and your reflexes.</p><button id="playStart" class="primary-button" type="button">Start the challenge <span>↗</span></button><p class="play-tip">TIP: YOU CAN ALSO PRESS CTRL / ⌘ + K ANYWHERE TO OPEN MY COMMAND MENU.</p></div><div class="game-card reveal"><div class="game-top"><span>✳ SPARK CATCHER / MINI ARCADE</span><span id="gameState">READY TO PLAY</span></div><div class="game-metrics"><div><small>SCORE</small><strong id="gameScore">00</strong></div><div><small>TIME LEFT</small><strong id="gameTime">15<span>s</span></strong></div><div><small>BEST</small><strong id="gameBest">00</strong></div></div><div class="game-board" id="gameBoard" aria-label="Catch the spark mini game"><div id="gameOverlay" class="game-overlay"><span class="game-face">:)</span><b>READY, PLAYER ONE?</b><small>Hit start to play</small></div><button type="button" class="game-target" id="gameTarget" aria-label="Catch glowing spark" hidden>✳</button><div class="game-crosshair cross-a" aria-hidden="true">+</div><div class="game-crosshair cross-b" aria-hidden="true">+</div></div><div class="game-footer"><span>MADE FOR LITTLE MOMENTS OF JOY</span><button type="button" id="gameReset">RESET ↺</button></div></div></div></section>
+
+    <section class="contact-section section container" id="contact" aria-labelledby="contactTitle"><div class="section-top"><span class="section-number">06 / YOUR TURN</span><span class="section-aside">GOT A GOOD IDEA?</span></div><div class="contact-layout"><div class="reveal"><span class="mini-kicker">LET'S MAKE SOMETHING HAPPEN</span><h2 id="contactTitle" class="contact-title">Say <em>hello</em><span>↗</span></h2><p>Have a project, question, idea, or want to chat about tech? My inbox is open.</p><a href="mailto:yuwanthar@gmail.com" class="primary-button">Drop me an email <span>↗</span></a></div><div class="contact-panel reveal"><div class="contact-panel-header">CONNECT / 03 LINKS <span>✳</span></div><a href="https://github.com/Yuwi0gg" target="_blank" rel="noopener noreferrer"><span>01</span><b>GitHub</b><i>↗</i></a><a href="https://www.linkedin.com/in/yuwantha-rashmika" target="_blank" rel="noopener noreferrer"><span>02</span><b>LinkedIn</b><i>↗</i></a><button id="copyEmail" type="button"><span>03</span><b>Copy my email</b><i>↗</i></button><div class="contact-email">yuwanthar@gmail.com</div></div></div></section>
+  </main>
+  <footer class="footer container"><span>© <span id="year">2026</span> YUWANTHA RASHMIKA</span><span>BUILT WITH CODE, CAFFEINE & CURIOSITY ✳</span><a href="#home">BACK TO TOP ↑</a></footer>
+
+  <dialog id="projectDialog" class="project-dialog" aria-labelledby="dialogTitle"><div class="dialog-art" id="dialogArt"><button class="dialog-close" type="button" id="dialogClose" aria-label="Close project details">✕</button><div class="dialog-big-glyph" id="dialogGlyph"></div></div><div class="dialog-content"><span class="dialog-eyebrow" id="dialogEyebrow"></span><h2 id="dialogTitle"></h2><p class="dialog-summary" id="dialogSummary"></p><h3>THE STORY</h3><p id="dialogStory"></p><h3>WHAT I DID</h3><p id="dialogRole"></p><div class="dialog-tags" id="dialogTags"></div><div class="dialog-actions" id="dialogActions"></div></div></dialog>
+  <dialog id="commandDialog" class="command-dialog" aria-label="Command menu"><div class="command-head"><span>⌘ COMMAND MENU</span><button id="commandClose" type="button" aria-label="Close menu">ESC ✕</button></div><input id="commandSearch" autocomplete="off" placeholder="Where do you want to go?" aria-label="Search commands"><div class="command-list" id="commandList"></div><div class="command-bottom">ARROW KEYS TO NAVIGATE · ENTER TO SELECT · ESC TO CLOSE</div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
