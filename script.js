@@ -179,23 +179,41 @@
   }
   function drawOrbit() {
     if (!data.length) return;
-    const radius = mobile.matches
-      ? Math.max(160, Math.min(235, viewport.clientWidth * .53))
-      : Math.min(470, Math.max(325,viewport.clientWidth * .42));
+    const isPhone = mobile.matches;
+    const radius = Math.min(470, Math.max(325,viewport.clientWidth * .42));
+    const width = viewport.clientWidth;
     cards.forEach((card,i) => {
       const a = i * step + angle;
-      const front = Math.cos(a * Math.PI / 180);
-      card.style.transform = `rotateY(${a}deg) translateZ(${radius}px)`;
-      card.style.opacity = String(Math.max(.18, .47 + Math.max(0,front) * .53));
-      card.style.zIndex = String(Math.round((front + 1) * 100));
-      card.style.pointerEvents = front > .23 ? 'auto' : 'none';
-      card.tabIndex = front > .65 ? 0 : -1;
+      const rad = a * Math.PI / 180;
+      const front = Math.cos(rad);
+      if (isPhone) {
+        // Mobile browsers (notably iOS Safari) flatten 3D transformed children,
+        // causing adjacent posters/text to draw over the central card.
+        // A 2.5D orbit gives the same interactive motion without 3D compositing.
+        const horizontal = Math.sin(rad) * Math.min(230, width * .68);
+        const depth = Math.max(0, front);
+        const scale = .73 + .27 * depth;
+        const visible = front > -.12;
+        card.style.transform = `translate3d(${horizontal.toFixed(2)}px, 0, 0) scale(${scale.toFixed(3)})`;
+        card.style.opacity = visible ? String(.36 + depth * .64) : '0';
+        card.style.visibility = visible ? 'visible' : 'hidden';
+        card.style.zIndex = String(Math.round((front + 1) * 100));
+        card.style.pointerEvents = front > .78 ? 'auto' : 'none';
+        card.tabIndex = front > .78 ? 0 : -1;
+      } else {
+        card.style.visibility = 'visible';
+        card.style.transform = `rotateY(${a}deg) translateZ(${radius}px)`;
+        card.style.opacity = String(Math.max(.18, .47 + Math.max(0,front) * .53));
+        card.style.zIndex = String(Math.round((front + 1) * 100));
+        card.style.pointerEvents = front > .23 ? 'auto' : 'none';
+        card.tabIndex = front > .65 ? 0 : -1;
+      }
     });
     setSelected(selectedIndex());
   }
   function syncMode() {
     $('#orbitHelp').textContent = mobile.matches
-      ? 'SWIPE TO SPIN · TAP TO EXPLORE'
+      ? 'SWIPE TO BROWSE · TAP TO EXPLORE'
       : 'DRAG TO SPIN · CLICK TO EXPLORE';
     drawOrbit();
   }

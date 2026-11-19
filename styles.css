@@ -71,3 +71,13 @@ html[data-motion="off"] body.custom-cursor .cursor-dot,html[data-motion="off"] b
 /* Clip decorative transforms without creating sideways scrolling on small devices. */
 html{overflow-x:clip}body{overflow-x:clip}
 @media(max-width:520px){.hero-visual{overflow:hidden}}
+
+/* V4: readable iPhone/iPad project carousel.
+   Do not construct a CSS 3D stacking context for cards on narrow screens. */
+@media (max-width:700px) {
+ .orbit-viewport { perspective:none!important; -webkit-perspective:none!important; isolation:isolate; }
+ .project-ring { transform-style:flat!important; -webkit-transform-style:flat!important; }
+ .project-card { transform-style:flat!important; -webkit-transform-style:flat!important; backface-visibility:visible; -webkit-backface-visibility:visible; overflow:hidden; contain:paint; }
+ .project-card .project-poster { overflow:hidden; isolation:isolate; }
+ .project-card:not(.is-front) { box-shadow:0 10px 30px #0007; }
+}
