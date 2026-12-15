@@ -32,24 +32,84 @@ services.forEach(([title,body,tags,ids],i)=>{
  $('#services').append(row)
 })
 const navLinks=all('nav a')
+const cache=new Map()
+let current=null
+window.casePreview=(placeholder,i)=>{
+ current?.paint.activate(false)
+ if(cache.has(i)){
+  current=cache.get(i)
+  placeholder.replaceWith(current.host)
+ }else{
+  const parent=placeholder.parentNode
+  const paint=showcase.install(placeholder,i)
+  current={paint,host:parent.querySelector('.walkthrough')}
+  cache.set(i,current)
+ }
+ current.paint.activate(true)
+ current.paint.seek(0)
+}
+const panel=$('#panel')
+panel.addEventListener('close',()=>{current?.paint.activate(false);current=null})
+const cards=[
+ 'Prices<br>change<b>.</b>',
+ 'Still checking<br><b>every ad?</b>',
+ 'MotorScout<br><b>tracks them.</b>',
+ 'Price drops<b>.</b><br>Phone pings<b>.</b>',
+ 'You decide<br><b>what’s next.</b>'
+]
+const idea=$('#idea'),card=$('.typeCard')
+let last=-1
+function lettering(k){
+ if(k===last)return
+ last=k
+ idea.classList.toggle('bright',k===4)
+ card.firstChild.textContent=pad(k+1)+' / 05'
+ card.querySelector('h2').innerHTML=cards[k].split('<br>').map(line=>'<span><strong>'+line+'</strong></span>').join('')
+ card.dataset.frame=k
+}
+let paused=reduced,clock=0,wordTime=0,previous=0
+const toggle=$('#playback')
+function status(){
+ toggle.textContent=paused?'Play ▶':'Pause Ⅱ'
+ document.body.classList.toggle('paused',paused)
+}
+toggle.onclick=()=>{paused=!paused;status()}
+status()
 function scrub(){
- const h=innerHeight
- const section=sections.filter(el=>el.getBoundingClientRect().top<h*.48).pop()
+ const section=sections.filter(el=>el.getBoundingClientRect().top<innerHeight*.48).pop()
  navLinks.forEach(a=>a.classList.toggle('current',a.hash==='#'+section?.id))
- showcase.wall()
- for(const {node,stage,info,paint} of cases){
-  const r=node.getBoundingClientRect()
-  const inRange=r.top<h+100&&r.bottom>-100
-  paint.activate(inRange)
-  if(!inRange)continue
-  const distance=r.height-stage.offsetHeight
-  if(!reduced&&distance>5){
-   const t=clamp(-r.top/distance)
-   paint(t)
-   info.style.setProperty('--played',t*100+'%')
+}
+function visibleNow(el){
+ const r=el.getBoundingClientRect()
+ return r.top<innerHeight&&r.bottom>0
+}
+const montage=$('.montage')
+function tick(now){
+ requestAnimationFrame(tick)
+ if(now-previous<32)return
+ const dt=paused?0:Math.min(80,now-previous)
+ previous=now
+ if(viewer.open||$('#film')?.open)return
+ if(panel.open){
+  if(current&&visibleNow(current.host))current.paint.tick(dt)
+  return
+ }
+ if(visibleNow(montage)&&!montage.contains(document.activeElement?.closest('a')))clock=(clock+dt)%24000
+ showcase.wall(clock/8000)
+ for(const {stage,info,paint} of cases){
+  const on=visibleNow(stage)
+  paint.activate(on)
+  if(on){
+   paint.tick(dt)
+   info.style.setProperty('--played',stage.querySelector('.walkthrough').style.getPropertyValue('--time'))
   }
  }
+ if(visibleNow(idea)){
+  wordTime=(wordTime+dt)%14000
+  lettering(reduced&&paused?2:Math.floor(wordTime/2800))
+ }else wordTime=0
 }
+requestAnimationFrame(tick)
 addEventListener('scroll',scrub,{passive:true})
 addEventListener('resize',scrub)
 scrub()

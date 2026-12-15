@@ -8,7 +8,7 @@ I’m a software developer based in Colombo, Sri Lanka. I build web applications
 
 - [Page structure and content](index.html) · Start here for the navigation, project sections and contact links.
 - [Project viewer and résumé menu](app.js) · Follow the screenshot captions, zoom controls and PDF downloads.
-- [Motion effects](motion.js) · See how scrolling and pointer movement drive the project scenes and signature.
+- [Motion effects](motion.js) · See how timed previews and pointer effects work.
 - [Responsive layout](style.css) · Review the small-screen layouts alongside the [motion styles](motion.css).
 
 ## Selected work
@@ -25,7 +25,7 @@ Scroll through the synchronized project views, select a panel to open a walkthro
 
 ## About the site
 
-Version 7 uses HTML, CSS and vanilla JavaScript. The site includes a project reel, scroll-driven transitions, a screenshot viewer with zoom, optional sound and four downloadable résumés. It respects the browser’s reduced-motion preference.
+Version 7.2 uses HTML, CSS and vanilla JavaScript. The site includes a project reel, looping project previews and animated typography, a screenshot viewer with zoom, optional sound and four downloadable résumés. It respects the browser’s reduced-motion preference.
 
 The dotted YUWANTHA signature reacts to the mouse. Sound starts enabled and waits for interaction. Use the header sound button to mute clicks, section tones and reel notes. The browser remembers your choice when local storage is available.
 

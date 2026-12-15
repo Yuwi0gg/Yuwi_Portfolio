@@ -114,3 +114,30 @@ footer{font-size:11px}footer time{margin:auto}footer a:last-child{margin-left:0}
  .stage p{font-size:13px;margin:8px 0}
  .walkthrough{height:min(58vw,34svh)}
 }
+#home h1{font-size:15.3vw;width:max-content;white-space:nowrap;line-height:.96}
+#home small{text-align:left;margin:0 0 .15em .1em}
+.montage,#idea{height:100svh}
+.wall,#projects .stage,#idea>div{position:relative}
+#projects article{min-height:0}
+#panel .walkthrough{height:clamp(210px,44vw,430px);margin:20px 0}
+#playback{font:inherit;color:var(--a);padding:12px 0 12px 12px;text-transform:uppercase}
+#idea>div{background:linear-gradient(90deg,transparent 49.9%,#ffffff08 50%,transparent 50.1%),radial-gradient(#231735,#0d0917)}
+#idea>div:before{content:'';position:absolute;inset:0;background:#eeecf5;clip-path:circle(0 at 78% 73%);transition:clip-path .55s ease-in-out}
+#idea.bright>div:before{clip-path:circle(130% at 78% 73%)}
+.typeCard{position:relative;width:94%;display:grid;justify-items:center;gap:4svh;font:12px DM;letter-spacing:.12em;color:#f4f2fd;transition:color .45s}
+.bright .typeCard{color:#110d19}
+#idea h2{position:static;opacity:1;font:700 min(11.6vw,17svh)/.94 Inter;letter-spacing:-.075em}
+#idea h2 span{display:block;overflow:hidden;padding:.04em}
+#idea strong{display:block;animation:rise .58s cubic-bezier(.2,.76,.24,1) both}
+#idea span+span strong{animation-delay:.18s}
+#idea b{color:var(--a)}
+#idea.bright b{color:#6332ce}
+.typeCard i{position:absolute;left:10%;top:23%;font:clamp(10px,1vw,15px) DM;letter-spacing:0;background:var(--a);color:#140b26;padding:4px 7px;transition:all .85s cubic-bezier(.25,.8,.3,1)}
+.typeCard i:before{content:'';position:absolute;top:-13px;left:-10px;background:inherit;width:14px;height:16px;clip-path:polygon(0 0,100% 48%,52% 57%,31% 100%)}
+.typeCard i:last-child{left:76%;top:108%}
+.typeCard:is([data-frame="1"],[data-frame="3"]) i:first-of-type{left:54%;top:18%}
+.typeCard:is([data-frame="1"],[data-frame="3"]) i:last-child{left:18%}
+.typeCard[data-frame="4"] i{background:#32244b;color:white}
+@keyframes rise{from{transform:translateY(110%)}to{transform:none}}
+.paused #idea strong{animation:none}
+@media(max-width:760px){#idea h2{font-size:12.4vw}.typeCard i:first-of-type{top:15%}}

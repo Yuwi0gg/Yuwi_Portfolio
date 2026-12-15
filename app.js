@@ -29,7 +29,7 @@ function enlarge(i,overview=false){
 function project(i){
  const [name,type,desc,story,repo,key,art,stack]=work[i]
  show('<label>'+pad(i+1)+' / 05 &nbsp; '+type+'</label><h2>'+name+'</h2><div class=tech>'+stack+'</div><button class="inspect">'+screenshot(i)+'<span>'+captions[i]+' ↗</span></button>'+(i===2?'<button id="overview">View dealer overview ↗</button>':'')+'<p>'+story+'</p>'+(repo?'<a href="https://github.com/Yuwi0gg/'+repo+'">View on GitHub ↗</a>':'<a href="mailto:yuwanthar@gmail.com?subject='+encodeURIComponent(name+' demo')+'">Request a walkthrough ↗</a>')+'<button class=next>Next project &nbsp; / &nbsp; '+work[(i+1)%work.length][0]+' →</button>')
- $('.inspect').onclick=()=>enlarge(i)
+ window.casePreview($('.inspect'),i)
  if(i===2)$('#overview').onclick=()=>enlarge(i,true)
  $('.next').onclick=()=>project((i+1)%work.length)
 }
@@ -148,12 +148,11 @@ function reel(short=false){
 film.onclose=()=>{$('#visual').innerHTML='';clearTimeout(timer);if(scrollY<10&&!reduced)$('h1').animate([{clipPath:'inset(100% 0 0)'},{clipPath:'inset(0)'}],{duration:720,easing:'ease-out'})}
 all('.play').forEach(b=>b.onclick=()=>reel())
 if(!reduced&&!location.hash&&scrollY===0)reel(true)
-let role=0
-function rotate(){all('.roles em').forEach((e,i)=>e.classList.toggle('active',i===role));role=(role+1)%3}
-rotate();if(!reduced)setInterval(rotate,2200)
+
+
 const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');observer.unobserve(e.target)}}))
 all('.split,#about img,li,#contact h2').forEach(el=>{el.classList.add('reveal');observer.observe(el)})
-const sections=all('[data-title]'),art=all('.art'),steps=all('#idea h2'),clamp=n=>Math.min(1,Math.max(0,n))
+const sections=all('[data-title]'),art=all('.art'),clamp=n=>Math.min(1,Math.max(0,n))
 let prev=0,index=-1
 function update(){
  const y=scrollY,h=innerHeight,frac=clamp(y/(document.documentElement.scrollHeight-h)),t=Math.round(frac*1800)
@@ -162,8 +161,7 @@ function update(){
  if(current!==index){index=current;tone(index);$('#chapter').textContent=pad(index+1)+' / 06 — '+sections[index].dataset.title}
  $('#time').textContent='00:00:'+pad(Math.floor(t/60))+':'+pad(t%60)
  $('#progress').style.width=(8+92*frac)+'%'
- document.body.classList.toggle('inside',y>h*.6);const rect=$('#idea').getBoundingClientRect(),p=clamp(-rect.top/(rect.height-h))*2
- steps.forEach((e,i)=>{let d=i-p;e.style.opacity=reduced?+(Math.round(p)===i):clamp(1-Math.abs(d)*1.6);if(!reduced)e.style.transform='translateY('+d*35+'vh) scale('+(1-.2*d)+')'})
+ document.body.classList.toggle('inside',y>h*.6)
  if(reduced)return
  $('#home').style.opacity=1-.7*clamp(y/h)
  $('.photo').style.transform='scale('+(1+.2*clamp(y/h))+')'

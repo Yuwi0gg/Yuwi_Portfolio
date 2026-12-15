@@ -3,7 +3,7 @@ function createShowcase(){
  const projects=$('#projects')
  const montage=document.createElement('div')
  montage.className='montage'
- montage.innerHTML='<div class="wall"><div class="wallHead">Selected work <span>Scroll to explore</span></div><div class="panels"></div><div class="wallFoot">Select a project → <span></span></div></div>'
+ montage.innerHTML='<div class="wall"><div class="wallHead">Selected work <span><button id="playback">Pause Ⅱ</button></span></div><div class="panels"></div><div class="wallFoot">Select a project → <span></span></div></div>'
  projects.before(montage)
  const panels=montage.querySelector('.panels'), phase=montage.querySelector('.wallFoot span')
  const labels=[['Discord command','Completed request'],['Scan settings','Price drop alerts'],['Dealer overview','Listing automation'],['Patient dashboard','My requests'],['Landing page','Technology listings']]
@@ -194,23 +194,26 @@ function createShowcase(){
   })
   return {row,draw}
  })
- function wall(){
+ function wall(p){
   const r=montage.getBoundingClientRect()
   if(r.bottom<0||r.top>innerHeight){
    if(compact)groups.forEach(group=>group.draw.forEach(run=>run.activate(false)))
    return
   }
-  const p=reduced||innerHeight<=510?1.25:clamp(-r.top/Math.max(1,r.height-montage.firstChild.offsetHeight))*2.999
   const k=Math.floor(p)
-  phase.textContent=pad(k+1)+' / 03'
+  if(phase.dataset.scene!==String(k))phase.textContent=pad(k+1)+' / 03'
   groups.forEach(({row,draw},j)=>{
+   if(phase.dataset.scene!==String(k)){
    row.inert=j!==k
    row.setAttribute("aria-hidden",j!==k)
    row.classList.toggle('active',j===k)
+   }
    if(compact)draw.forEach(run=>run.activate(j===k))
-   if(j===k)draw.forEach((run,l)=>run(clamp((p-j)*.76+.055*l+(j===2?.46:0))))
+   if(j===k)draw.forEach((run,l)=>run(clamp((p-j)*1.14-.035*l)))
   })
+  phase.dataset.scene=String(k)
  }
+ 
  function install(media,i){
   const host=document.createElement('div')
   host.className='walkthrough'
@@ -228,10 +231,7 @@ function createShowcase(){
    box.setAttribute('aria-label',work[i][0]+' — show '+labels[i][+!hit])
   }
   function go(last){
-   const stage=host.parentElement,node=stage.parentElement
-   const span=node.offsetHeight-stage.offsetHeight
-   if(reduced||span<10)paint(last ? .82:0)
-   else scrollTo({top:scrollY+node.getBoundingClientRect().top+span*(last ? .83:.04),behavior:'smooth'})
+   paint.seek(last ? .78 : 0)
   }
   start.textContent=labels[i][0];end.textContent=labels[i][1]
   start.onclick=()=>go(false);end.onclick=()=>go(true);box.onclick=()=>go(!hit)
@@ -270,6 +270,13 @@ function createShowcase(){
    shown=on
    run.activate(on)
    if(on)run()
+  }
+  let elapsed=0
+  paint.seek=t=>{elapsed=t*9000;paint(t)}
+  paint.tick=dt=>{
+   elapsed=(elapsed+dt)%9000
+   paint(elapsed/9000)
+   host.style.setProperty('--time',elapsed/90+'%')
   }
   paint(0)
   return paint
