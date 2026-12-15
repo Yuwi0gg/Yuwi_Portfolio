@@ -158,7 +158,8 @@ header .play{min-height:44px}
 @media(max-width:760px){header .play{display:none}}
 #indexMenu{position:fixed;inset:0;margin:0;border:0;width:100%;max-width:none;height:100%;max-height:none;padding:0 var(--pad);color:var(--fg);background:#0d0913;overscroll-behavior:contain;overflow:auto;cursor:auto}
 #indexMenu::backdrop,#film.movieMode::backdrop{background:transparent}
-#indexMenu[open]{display:flex;flex-direction:column;animation:indexOpen .45s cubic-bezier(.2,.73,.17,1) both}
+#indexMenu[open]{display:flex;flex-direction:column;isolation:isolate;background:transparent}
+#indexMenu[open]:before{content:'';position:fixed;inset:0;z-index:-1;background:#0d0913;animation:indexOpen .4s cubic-bezier(.2,.73,.17,1) both}
 @keyframes indexOpen{from{clip-path:ellipse(90% 0 at 50% 0)}to{clip-path:ellipse(90% 125% at 50% 0)}}
 .indexHead{display:flex;align-items:center;gap:max(16px,2vw);padding:calc(var(--edge) + 14px) 0 20px}
 .indexHead .logo{margin-right:auto}
@@ -167,19 +168,23 @@ header .play{min-height:44px}
 .indexLabel,.indexContacts{font:12px DM,monospace;letter-spacing:.07em;color:#aaa2b9;text-transform:uppercase}
 .indexLabel{margin:0 0 16px}
 #indexMenu nav{margin:0;display:grid;grid-template-columns:100%;gap:0;align-items:stretch}
-#indexMenu nav>*{display:flex;align-items:center;text-align:left;white-space:nowrap;min-height:46px;font:700 clamp(31px,min(12vw,9.6svh),88px)/1.13 Inter,sans-serif;letter-spacing:-.068em;padding:.135em 0 .15em;border-top:1px solid #dcd0ff24;border-bottom:0;margin:0;animation:indexRow .48s cubic-bezier(.18,.77,.25,1) both}
-#indexMenu nav>:nth-child(1){animation-delay:.09s}
-#indexMenu nav>:nth-child(2){animation-delay:.14s}
-#indexMenu nav>:nth-child(3){animation-delay:.19s}
-#indexMenu nav>:nth-child(4){animation-delay:.24s}
-#indexMenu nav>.play{animation-delay:.29s;color:var(--a);font-size:clamp(23px,min(8vw,7svh),63px);border-bottom:1px solid #dcd0ff24;padding-block:.23em}
+#indexMenu nav>*{display:flex;align-items:center;text-align:left;white-space:nowrap;min-height:46px;font:700 clamp(31px,min(12vw,9.6svh),88px)/1.13 Inter,sans-serif;letter-spacing:-.068em;padding:.135em 0 .15em;border-top:1px solid #dcd0ff24;border-bottom:0;margin:0}
+#indexMenu nav :is(b,small){animation:indexRow .42s cubic-bezier(.18,.77,.25,1) var(--enter) both;pointer-events:none}
+#indexMenu nav b{font:inherit;letter-spacing:inherit}
+#indexMenu nav>:nth-child(1){--enter:.09s}
+#indexMenu nav>:nth-child(2){--enter:.14s}
+#indexMenu nav>:nth-child(3){--enter:.19s}
+#indexMenu nav>:nth-child(4){--enter:.24s}
+#indexMenu nav>.play{--enter:.29s;color:var(--a);font-size:clamp(23px,min(8vw,7svh),63px);border-bottom:1px solid #dcd0ff24;padding-block:.23em}
 #indexMenu nav>.play:hover{color:white}
 #indexMenu nav small{flex:0 0 10%;font:clamp(10px,1vw,13px) DM,monospace;letter-spacing:.06em;text-align:left;margin:0;color:#aaa2b9}
 #indexMenu nav a.current:before{display:none}
 #indexMenu nav a.current small{color:var(--a)}
 @keyframes indexRow{from{clip-path:inset(0 0 100%);transform:translateY(26px)}to{clip-path:inset(0);transform:none}}
-.indexContacts{display:flex;flex-wrap:wrap;align-items:center;column-gap:clamp(12px,3.3vw,40px);margin-top:clamp(9px,2.6svh,32px);color:#d1c8dd;animation:indexRow .45s .33s both}
+.indexContacts{display:flex;flex-wrap:wrap;align-items:center;column-gap:clamp(12px,3.3vw,40px);margin-top:clamp(9px,2.6svh,32px);color:#d1c8dd;animation:indexContacts .32s .28s both}
+@keyframes indexContacts{from{opacity:0}to{opacity:1}}
 .indexContacts a{display:inline-flex;align-items:center}
+#menuCV{min-width:44px;text-align:right}
 .indexContacts a:first-child{font:clamp(14px,1.4vw,20px) DM,monospace;text-transform:none;letter-spacing:-.035em;margin-right:auto}
 @media(max-width:760px){
  .indexHead button,.indexLabel,.indexContacts :is(button,a){font-size:11px}
@@ -213,6 +218,8 @@ header .play{min-height:44px}
 .filmControls{position:absolute;bottom:max(env(safe-area-inset-bottom),2.8%);left:5%;right:5%;display:flex;align-items:center;gap:clamp(9px,2vw,32px);padding:0 12px;min-height:44px;color:var(--fg);background:#0d0916e8;border:1px solid #dbceff26}
 .filmControls button{min-width:60px;min-height:44px;text-align:left;white-space:nowrap}
 .filmControls output{white-space:nowrap}
+.filmControls #filmPlay:before{content:'';display:inline-block;width:7px;height:9px;margin-right:7px;box-sizing:border-box;border-inline:2px solid currentColor;vertical-align:-.025em}
+.filmControls #filmPlay[aria-label="Play"]:before{border:none;border-block:5px solid transparent;border-left:8px solid currentColor}
 .filmControls input{cursor:pointer;appearance:none;-webkit-appearance:none;margin:0;height:40px;background:transparent;flex:1;min-width:0}
 .filmControls input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--a) var(--elapsed,0%),#b8aed14d var(--elapsed,0%))}
 .filmControls input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:var(--a);width:11px;height:11px;margin-top:-4.5px;border-radius:50%}

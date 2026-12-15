@@ -190,7 +190,8 @@ function runFilm(on){
  playing=on
  previousTime=0
  syncScore()
- filmPlay.textContent=on?'Ⅱ Pause':'▶ Play'
+ filmPlay.textContent=on?'Pause':'Play'
+ filmPlay.setAttribute('aria-label',filmPlay.textContent)
  cancelAnimationFrame(animation)
  if(on&&!document.hidden)animation=requestAnimationFrame(frameFilm)
 }

@@ -199,7 +199,8 @@ function portfolioFilm(canvas, images, reduced = false) {
     selected(X,Y+H*(1-a)/2,W,H*a,accent)
     if (z<1) {
       ctx.save();ctx.globalAlpha=1-ease(z*2)
-      const em=fit('DEVELOPER.',tall?w*.84:w*.475,h*.163)
+      const available=tall?Math.min(w*.84,h*.81):Math.min(w*.475,x-w*.1)
+      const em=fit('DEVELOPER.',available,h*.163)
       const tx=tall?mid:w*.069
       const ty=tall?y-em*1.23:h*.49
       const align=tall?'center':'left'
@@ -298,7 +299,7 @@ function portfolioFilm(canvas, images, reduced = false) {
     ctx.restore()
     for(let i=0;i<4;i++) {
       const x=mid+(i-2)*s*.072
-      const y=cy+height/2+.061*s
+      const y=cy+height/2+.045*s
       rect(x,y,s*.06,s*.004,'#4a405b')
       rect(x,y,s*.06*clamp(t/1.5-i),s*.004,accent)
     }
