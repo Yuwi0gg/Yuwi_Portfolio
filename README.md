@@ -4,6 +4,13 @@
 
 I’m a software developer based in Colombo, Sri Lanka. I build web applications and automate everyday tasks with Python. This portfolio brings together five projects, from a Discord bot that runs on my own GPU to a vehicle tracker that sends alerts through Telegram.
 
+## Explore the code
+
+- [Page structure and content](index.html) · Start here for the navigation, project sections and contact links.
+- [Project viewer and résumé menu](app.js) · Follow the screenshot captions, zoom controls and PDF downloads.
+- [Motion effects](motion.js) · See how scrolling and pointer movement drive the project scenes and signature.
+- [Responsive layout](style.css) · Review the small-screen layouts alongside the [motion styles](motion.css).
+
 ## Selected work
 
 | Project | What it does |
@@ -14,7 +21,7 @@ I’m a software developer based in Colombo, Sri Lanka. I build web applications
 | [MediFind LK](work/med.png) | Lets users send medicine enquiries to multiple pharmacies and review replies in one dashboard. |
 | [VentureLink](work/venture.jpg) | Connects Sri Lankan founders and investors through listings, proposals and direct messages. |
 
-The project links open screenshots. MotorFlow and MediFind use demo data, and VentureLink shows the website prototype. The applications run separately from this portfolio.
+The project links open screenshots. For a working example, [run MediFind LK locally](https://github.com/Yuwi0gg/MedFindlk#local-demo) and [follow a sample request](https://github.com/Yuwi0gg/MedFindlk#sample-request). MotorFlow and MediFind use demo data, and VentureLink shows the website prototype. The applications run separately from this portfolio.
 
 ## About the site
 
@@ -24,7 +31,7 @@ The dotted YUWANTHA signature reacts to the mouse. Sound starts enabled and wait
 
 ## Run locally
 
-Extract the portfolio ZIP and open a terminal in the folder containing `index.html`. The site requires no package installation, build step or API keys.
+Clone this repository or [download and extract the source ZIP](https://github.com/Yuwi0gg/Yuwi_Portfolio/archive/refs/heads/main.zip) and open a terminal in the folder containing `index.html`. The site requires no package installation, build step or API keys.
 
 On Windows with the Python launcher installed, run
 
