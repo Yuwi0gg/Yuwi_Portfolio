@@ -1,6 +1,7 @@
 ;(()=>{
 const pointer=$('#pointer'), track={x:-500,y:-500}
 const showcase=createShowcase()
+window.reelTour=showcase.tour
 const cases=all('article').map((node,i)=>{
  const [name,type,desc,story,repo,key,file,stack]=work[i]
  const stage=document.createElement('div')

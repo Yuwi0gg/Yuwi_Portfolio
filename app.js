@@ -137,53 +137,107 @@ document.addEventListener('click',e=>{
 document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')unlockAudio()},true)
 document.addEventListener('keydown',unlockAudio,true)
 let film=$('#film'),timer
-const reelSlides=['I’m Yuwantha',...work.map(item=>item[0]),'Let’s talk<span>.</span>']
-const [backSlide,nextSlide]=all('#film .steps button')
-let slide=0,touchOrigin=null,wheelAt=-Infinity,lastStep=-Infinity,delta=0
-function renderSlide(n){
- slide=Math.max(0,Math.min(n,reelSlides.length-1))
- const i=slide-1
- film.classList.toggle('feature',!!work[i])
- $('#visual').innerHTML=work[i]?'<div class="reelShot">'+screenshot(i)+'</div><label>'+captions[i]+'</label>':''
- $('#scene').innerHTML='<div>'+reelSlides[slide]+'</div>'
- $('#film output').textContent=pad(slide+1)+' / '+pad(reelSlides.length)
- $('#film .timeline').style.width=(slide+1)*100/reelSlides.length+'%'
- backSlide.disabled=slide===0
- nextSlide.disabled=slide===reelSlides.length-1
- tone(slide)
+const movie=$('.cinema'),monitor=$('.filmMonitor'),seek=$('.filmControls input'),filmPlay=$('#filmPlay'),filmSound=$('#filmSound')
+const shots=[],duration=36
+const lines=[
+ ['Turn a Discord prompt into an image.','Review the result and its settings.'],
+ ['Choose which listings to track.','Get price drops on Telegram.'],
+ ['Manage a dealership’s inventory.','Prepare listings for publication.'],
+ ['Send one request to nearby pharmacies.','Track replies in one place.'],
+ ['Explore Sri Lankan businesses.','Filter opportunities by industry.']
+]
+let position=0,cut=-2,previousTime=0,playing=false,animation=0
+function runFilm(on){
+ playing=on
+ previousTime=0
+ filmPlay.textContent=on?'Ⅱ Pause':position>=duration?'↻ Replay':'▶ Play'
+ cancelAnimationFrame(animation)
+ if(on)animation=requestAnimationFrame(frameFilm)
 }
-backSlide.onclick=()=>renderSlide(slide-1)
-nextSlide.onclick=()=>renderSlide(slide+1)
-film.addEventListener('wheel',e=>{
- if(!film.classList.contains('manual')||e.ctrlKey||e.metaKey)return
- e.preventDefault()
- const now=performance.now()
- if(now-wheelAt>140||now-lastStep>550&&Math.abs(e.deltaY)>18&&delta===null)delta=0
- wheelAt=now
- if(delta===null)return
- delta+=e.deltaY*(e.deltaMode?40:1)
- if(Math.abs(delta)>=30){renderSlide(slide+Math.sign(delta));delta=null;lastStep=now}
-},{passive:false})
-film.addEventListener('touchstart',e=>{touchOrigin=e.touches.length===1?e.touches[0]:null},{passive:true})
-film.addEventListener('touchend',e=>{
- if(!touchOrigin||!film.classList.contains('manual'))return
- const dx=touchOrigin.clientX-e.changedTouches[0].clientX,dy=touchOrigin.clientY-e.changedTouches[0].clientY
- touchOrigin=null
- const d=Math.abs(dx)>Math.abs(dy)?dx:dy
- if(Math.abs(d)>42)renderSlide(slide+Math.sign(d))
-})
+function frameFilm(now){
+ if(!playing||!film.open)return
+ if(previousTime&&!document.hidden)position=Math.min(duration,position+(now-previousTime)/1000)
+ previousTime=now
+ compose()
+ if(position>=duration)runFilm(false)
+ else animation=requestAnimationFrame(frameFilm)
+}
+document.addEventListener('visibilitychange',()=>{previousTime=0})
+function hideShot(){
+ if(shots[cut]){shots[cut].draw.activate(false);shots[cut].box.hidden=true}
+ cut=-2
+}
+function compose(){
+ const n=position<3?-1:Math.min(5,Math.floor((position-3)/6))
+ const u=n<0?position/3:n===5?(position-33)/3:(position-3-6*n)/6
+ const smooth=x=>{x=clamp(x);return x*x*(3-2*x)}
+ const project=!!work[n]
+ if(cut!==n){
+  hideShot()
+  cut=n
+  movie.classList.toggle('inProject',project)
+  movie.classList.toggle('outro',n===5)
+  if(project){
+   if(!shots[n]){
+    const box=document.createElement('div')
+    box.className='filmView demoWindow'
+    monitor.append(box)
+    shots[n]={box,draw:window.reelTour(box,n,false)}
+   }
+   shots[n].box.hidden=false
+   shots[n].draw.activate(true)
+   $('.filmCopy small').textContent=pad(n+1)+' / 05'
+   $('.filmCopy strong').textContent=work[n][0]
+   $('.filmChrome span').textContent=work[n][1]
+   monitor.classList.toggle('wideShot',n===0)
+  }else{
+   $('.filmTitle').innerHTML=n<0?'Yuwantha<br><b>Rashmika</b>':'Let’s talk<b>.</b>'
+   $('.filmSub').textContent=n<0?'Software development  /  Automation':'yuwanthar@gmail.com'
+  }
+  if(playing&&!reduced)tone(n+1)
+ }
+ const a=reduced?1:smooth(u*6)
+ const leave=n===5||reduced?0:smooth((u-.89)/.11)
+ if(project){
+  const t=clamp((u-.06)/.84)
+  shots[n].draw(t)
+  const line=lines[n][+(t>=.55)]
+  const caption=$('.filmCopy p')
+  if(caption.textContent!==line)caption.textContent=line
+  caption.style.opacity=reduced?1:smooth(Math.abs(t-.55)*16)
+  $('.filmCopy').style.transform='translateY('+(1-a)*30+'px)'
+  monitor.style.transform=reduced?'none':'perspective(1500px) translateY('+((1-a)*11-leave*4)+'%) rotateY('+((n%2?1:-1)*(1-a)*9)+'deg) scale('+(.92+.065*a+.035*u)+')'
+  monitor.style.opacity=.6+.4*a
+ }else{
+  $('.filmCover').style.transform=reduced?'none':'scale('+(1.06-.06*smooth(u))+')'
+  $('.filmTitle').style.clipPath='inset(0 0 '+(1-a)*100+'% 0)'
+  $('.filmSub').style.opacity=reduced?1:smooth((u-.14)*5)
+ }
+ $('.filmWipe').style.transform='translateY('+(leave>0?100*(1-leave):n<0||reduced?-101:-101*smooth(u*(n===5?9:17)))+'%)'
+ seek.value=position
+ $('#film output').textContent='0:'+pad(Math.floor(position))+' / 0:36'
+}
+function jumpFilm(v){
+ position=Math.max(0,Math.min(duration,v))
+ previousTime=0
+ compose()
+ if(position===duration||!playing)runFilm(false)
+}
+filmPlay.onclick=()=>{if(position===duration)jumpFilm(0);runFilm(!playing)}
+seek.oninput=()=>jumpFilm(+seek.value)
+filmSound.onclick=()=>{soundButton.click();filmSound.textContent=sound?'Sound on':'Muted'}
 film.addEventListener('keydown',e=>{
- if(!film.classList.contains('manual'))return
- const moves={ArrowLeft:slide-1,ArrowUp:slide-1,PageUp:slide-1,ArrowRight:slide+1,ArrowDown:slide+1,PageDown:slide+1,Home:0,End:reelSlides.length-1}
- if(Object.hasOwn(moves,e.key)){e.preventDefault();renderSlide(moves[e.key])}
+ if(!film.classList.contains('movieMode')||e.target===seek)return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jumpFilm(position+(e.key==='ArrowRight'?5:-5))}
 })
 function reel(short=false){
- film.classList.toggle('manual',!short)
+ film.classList.toggle('movieMode',!short)
  if(!short){
-  film.querySelector('.close').textContent='Close reel ×'
-  wheelAt=-Infinity
+  film.querySelector('.close').textContent='Close ×'
+  filmSound.textContent=sound?'Sound on':'Muted'
+  position=0;cut=-2
   film.showModal()
-  renderSlide(0)
+  runFilm(true);compose();filmPlay.focus()
   return
  }
  const scenes=['Hello<span>.</span>','YR<span>.</span>']
@@ -197,7 +251,7 @@ function reel(short=false){
  }
  intro(0)
 }
-film.onclose=()=>{$('#visual').innerHTML='';clearTimeout(timer);if(scrollY<10&&!reduced)$('h1').animate([{clipPath:'inset(100% 0 0)'},{clipPath:'inset(0)'}],{duration:720,easing:'ease-out'})}
+film.onclose=()=>{runFilm(false);hideShot();$('#visual').innerHTML='';clearTimeout(timer);if(scrollY<10&&!reduced)$('h1').animate([{clipPath:'inset(100% 0 0)'},{clipPath:'inset(0)'}],{duration:720,easing:'ease-out'})}
 all('.play').forEach(b=>b.onclick=()=>reel())
 if(!reduced&&!location.hash&&scrollY===0)reel(true)
 

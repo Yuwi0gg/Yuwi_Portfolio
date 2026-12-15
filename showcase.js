@@ -66,7 +66,7 @@ function createShowcase(){
    if(!view||hit!==last){
     const w=box.clientWidth,h=box.clientHeight
     if(!w||!h)return
-    width=portrait?414:w<260?950:i===0?1050:760
+    width=box.classList.contains('filmView')?(i===0?1226:w/h<.95?440:w/h<1.45?900:1240):portrait?414:w<260?950:i===0?1050:760
     scale=w/width;height=Math.round(h/scale)
     last=hit
     view?.remove()
@@ -106,7 +106,7 @@ function createShowcase(){
   pen.className='demoPointer'
   pen.innerHTML='<svg viewBox="0 0 24 26"><path d="M2 2L21 15L12 16L8 24Z" fill="white" stroke="#161323" stroke-width="1.6"/></svg>'
   box.append(pen)
-  if(compact)return phoneTour(box,i,portrait,pen)
+  if(compact||box.classList.contains("filmView"))return phoneTour(box,i,portrait,pen)
   function size(){
    const w=box.clientWidth,h=box.clientHeight
    if(!w||!h)return
@@ -280,5 +280,5 @@ function createShowcase(){
   paint(0)
   return paint
  }
- return {wall,install}
+ return {wall,install,tour}
 }

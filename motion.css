@@ -143,16 +143,48 @@ footer{font-size:11px}footer time{margin:auto}footer a:last-child{margin-left:0}
 
 @media(max-width:760px){#idea h2{font-size:12.4vw}.typeCard i:first-of-type{top:15%}}
 
-#film.manual{touch-action:pinch-zoom;overscroll-behavior:contain;cursor:auto}
-#film.manual .timeline{animation:none;transition:width .35s}
-#film.manual #scene{font-size:min(10vw,14svh)}
-#film.manual.feature #scene{bottom:15%;font-size:min(8vw,9svh)}
-#film.manual .reelShot{inset:15% 5% 27%}
-#film.manual .reelShot img{animation:enter .48s both}
-#film .steps{display:none}
-#film.manual .steps{position:absolute;display:flex;align-items:center;justify-content:space-between;bottom:3%;left:5%;right:5%;font:12px DM;letter-spacing:.06em;text-transform:uppercase}
-.steps button{min-width:46px;min-height:44px;border:1px solid var(--line);border-radius:50%;font-size:21px}
-.steps button:disabled{opacity:.35}
-.steps output{color:var(--a)}
-@media(max-width:560px){#film.manual .steps{font-size:10px}#film.manual .steps span{max-width:95px;text-align:center}}
-@media(prefers-reduced-motion:reduce){#idea strong,#film.manual #scene div,#film.manual .reelShot img{animation:none}#idea>div:before,.typeCard i,#film.manual .timeline{transition:none}}
+
+@media(prefers-reduced-motion:reduce){#idea strong{animation:none}#idea>div:before,.typeCard i{transition:none}}
+.cinema,#film.movieMode :is(#scene,.timeline),.filmView[hidden],.inProject .filmCover,.cinema:not(.inProject) .filmBody{display:none}
+#film.movieMode{cursor:auto;overscroll-behavior:contain;padding:0}
+#film.movieMode .cinema{display:block;position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 70% 42%,#38255f,transparent 68%),#0d0917}
+#film.movieMode .outro{background:#bba4ff;color:#100b1b}
+#film.movieMode .close{top:4%;right:4%;border-radius:30px}
+.filmBrand,.filmControls{position:absolute;left:4%;right:4%;z-index:2;display:flex;align-items:center}
+.filmBrand{top:4%;height:40px;font:bold 26px Inter;letter-spacing:-.08em;pointer-events:none}
+.cinema b,.filmCopy small{color:#c1a9ff}
+.filmBrand span,.filmSub,.filmChrome,.filmControls,.filmCopy small{font:12px DM;letter-spacing:.06em;text-transform:uppercase}
+.filmBrand span{margin-left:20px}
+.filmCover,.filmBody{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.filmCover{flex-direction:column;text-align:center}
+.filmTitle{position:relative;font:700 min(15vw,20svh)/.91 Inter;text-transform:uppercase;letter-spacing:-.078em;text-shadow:0 5px 60px #0e092580;padding:.06em}
+.filmSub{position:relative;margin-top:5svh}
+.outro .photo{display:none}
+.outro b{color:white}
+.outro .filmSub{font:500 clamp(18px,3vw,48px) Inter;letter-spacing:-.04em;text-transform:none}
+.filmBody{inset:14% 5%;gap:4vw}
+.filmCopy{width:28%;flex:none}
+.filmCopy small{margin:0;text-align:left}
+.filmCopy strong{display:block;font:700 min(4.1vw,7svh)/.98 Inter;letter-spacing:-.075em;margin:2svh 0}
+.filmCopy p{font:400 clamp(16px,1.5vw,28px)/1.3 Inter;letter-spacing:-.025em;color:#d6cfe4;min-height:3.9em}
+.filmMonitor{min-width:0;flex:1;display:grid;grid-template-rows:34px minmax(0,1fr);height:min(64svh,34vw);border:1px solid #ffffff40;border-radius:14px;box-shadow:0 30px 85px #0008;overflow:hidden;background:#161420}
+.filmMonitor.wideShot{height:min(60svh,27vw)}
+.filmChrome{display:flex;align-items:center;justify-content:center;font-size:10px;position:relative;color:#d4c9ec}
+.filmChrome i{position:absolute;left:16px;width:6px;height:6px;border-radius:50%;background:#c2acfd;box-shadow:11px 0 #8976b4,22px 0 #564a70}
+.filmControls{bottom:3%;gap:2vw}
+.filmControls input{flex:1;min-width:0;accent-color:#b89dff;cursor:pointer;height:40px}
+.outro input{accent-color:#150d2a}
+.filmControls button{min-width:78px;min-height:44px}
+.filmWipe{position:absolute;inset:-1%;pointer-events:none;background:#c4afff;z-index:1;transform:translateY(-101%)}
+@media(max-aspect-ratio:1/1){
+.filmBody{flex-direction:column;gap:3svh;inset:12% 5%}
+.filmCopy{width:100%}
+.filmCopy strong{font-size:min(10vw,6svh);margin:1svh 0}
+.filmCopy p{min-height:2.6em}
+.filmMonitor{width:100%;height:min(51svh,114vw);flex:0 1 auto}
+.filmMonitor.wideShot{height:calc(47vw + 34px)}
+.filmControls,.filmControls button,.filmBrand span,.filmSub{font-size:10px}
+.filmControls button{min-width:57px}
+.filmControls output{letter-spacing:0}
+}
+@media(max-height:510px){.filmBrand,#film.movieMode .close{top:1%}.filmControls{bottom:0}.filmCopy p{font-size:13px}}
