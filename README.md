@@ -21,11 +21,11 @@ I’m a software developer based in Colombo, Sri Lanka. I build web applications
 | [MediFind LK](work/med.png) | Lets users send medicine enquiries to multiple pharmacies and review replies in one dashboard. |
 | [VentureLink](work/venture.jpg) | Connects Sri Lankan founders and investors through listings, proposals and direct messages. |
 
-The project links open screenshots. For a working example, [run MediFind LK locally](https://github.com/Yuwi0gg/MedFindlk#local-demo) and [follow a sample request](https://github.com/Yuwi0gg/MedFindlk#sample-request). MotorFlow and MediFind use demo data, and VentureLink shows the website prototype. The applications run separately from this portfolio.
+Scroll through the synchronized project views, select a panel to open a walkthrough, then use the two step buttons or Zoom. These are read-only exports of the HTML interfaces, with a source excerpt and a real dashboard capture for FrameBot. The walkthroughs simulate navigation without contacting project backends. VentureLink uses its original external image URLs. For a working example, [run MediFind LK locally](https://github.com/Yuwi0gg/MedFindlk#local-demo) and [follow a sample request](https://github.com/Yuwi0gg/MedFindlk#sample-request). MotorFlow and MediFind use demo data, and VentureLink shows the website prototype. The applications run separately from this portfolio.
 
 ## About the site
 
-Version 6 uses HTML, CSS and vanilla JavaScript. The site includes a project reel, scroll-driven transitions, a screenshot viewer with zoom, optional sound and four downloadable résumés. It respects the browser’s reduced-motion preference.
+Version 7 uses HTML, CSS and vanilla JavaScript. The site includes a project reel, scroll-driven transitions, a screenshot viewer with zoom, optional sound and four downloadable résumés. It respects the browser’s reduced-motion preference.
 
 The dotted YUWANTHA signature reacts to the mouse. Sound starts enabled and waits for interaction. Use the header sound button to mute clicks, section tones and reel notes. The browser remembers your choice when local storage is available.
 
@@ -53,6 +53,7 @@ Open [localhost:8000](http://localhost:8000/). Press Ctrl+C in the terminal to s
 | --- | --- |
 | `index.html` | Introduction, skills, education, contact links and page metadata |
 | `app.js` | Project descriptions, screenshot captions, reel, zoom controls and résumé links |
+| `showcase.js` and `screens.js` | Scroll and tap controls, sandboxed demo templates and styles |
 | `motion.js` and `motion.css` | Scroll-controlled project scenes, service previews, pointer coordinates and particle signature |
 | `style.css` | Typography, colors, layout, responsive styles and motion |
 | `work/` | Project screenshots |
@@ -69,3 +70,4 @@ Before publishing, check the screenshots and résumé PDFs for details you want 
 ## Credits
 
 The motion and visual direction were inspired by [Diego Gomes](https://diegogomes.nl/). The bundled Inter and DM Mono fonts include their licenses in `inter-LICENSE.txt` and `dm-mono-LICENSE.txt`.
+

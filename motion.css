@@ -53,3 +53,64 @@ footer{font-size:11px}footer time{margin:auto}footer a:last-child{margin-left:0}
 }
 @media(max-height:700px),(prefers-reduced-motion:reduce){#projects article{min-height:auto}.stage{position:relative;padding-block:96px}.stage .display img{transform:none!important}}
 @media(max-height:700px) and (prefers-reduced-motion:no-preference){#projects .stage .display img{transform:var(--camera)!important}}
+
+/* Synchronized project pages */
+.montage{height:410svh;background:radial-gradient(ellipse at center,#251b3a,#0c0911 75%)}
+.wall{position:sticky;top:0;height:100svh;display:grid;align-content:center;gap:2svh;justify-items:center}
+.wallHead,.wallFoot,.panels{width:min(89vw,122svh)}
+.wallHead,.wallFoot{display:flex;justify-content:space-between;font:12px DM;text-transform:uppercase;letter-spacing:.09em}
+.panels{height:min(65svh,54vw);position:relative}
+.scene{position:absolute;inset:0;display:grid;gap:min(1.1vw,1.4svh);justify-content:center;opacity:0;transform:translateY(3%) scale(.96);transition:opacity .27s,transform .4s;pointer-events:none}
+.scene.active{opacity:1;transform:none;pointer-events:auto;z-index:1}
+.phoneViews{grid-template-columns:repeat(3,min(28vw,31svh));grid-template-rows:100%}
+.desktopViews{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+.scene a,.walkthrough{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;background:#16131f;border:1px solid #e0d8ff40;overflow:hidden;border-radius:8px;box-shadow:0 14px 28px #0004}
+.scene a:is(:hover,:focus-visible){border-color:var(--a)}
+.scene a>span:last-child{color:#ece7fb;padding:8px 10px;font:11px DM;letter-spacing:.03em;text-transform:uppercase}
+.demoWindow{display:block;position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;background:#171522}
+.demoWindow iframe{display:block;position:absolute;inset:0;border:none;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .18s}
+.demoPointer{position:absolute;width:clamp(13px,1.45vw,25px);z-index:2;pointer-events:none;transform:scale(calc(1 - .2 * var(--tap)));filter:drop-shadow(0 1px 3px #0006)}
+.demoPointer:before{content:"";position:absolute;left:0;top:0;width:220%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;border:2px solid #9370ff;background:#af8cff55;opacity:var(--tap)}
+#projects article{min-height:205svh}
+.walkthrough{width:100%;height:min(66svh,38vw)}
+.tourBar{display:flex;align-items:stretch;background:#15121e;border-top:1px solid var(--line)}
+.tourBar button{font:11px/1.25 DM;text-transform:uppercase;letter-spacing:.04em;min-height:46px;padding:8px 1.2vw;color:#bdb8cb}
+.tourBar button:last-child{margin-left:auto;white-space:nowrap;color:white}
+.tourBar button[aria-pressed=true]{box-shadow:inset 0 -2px var(--a);color:#fff;background:#b29aff17}
+.tourBar button:hover{color:var(--a)}
+#viewer .reader iframe{display:block;width:100%;height:calc(94dvh - 68px);border:0;background:white}
+@media(max-width:900px),(max-height:650px){
+ .walkthrough{grid-row:1;height:min(64vw,39svh)}
+ .wallHead,.wallFoot{font-size:10px}
+ .scene a>span:last-child{font-size:9px;padding:6px}
+ .tourBar button{font-size:10px;padding:5px 8px;letter-spacing:0}
+}
+@media(max-width:620px){
+ .panels{height:min(58svh,105vw)}
+ .phoneViews{grid-template-columns:repeat(3,minmax(0,1fr));align-self:center;height:62vw}
+ .phoneViews a>span:last-child{padding:7px 2px;font-size:clamp(7px,1.95vw,10px);letter-spacing:-.02em;text-align:center}
+ .desktopViews{top:10%;bottom:10%}
+ .desktopViews a>span:last-child{font-size:8px;letter-spacing:0}
+ .stage dl{display:none}
+ .stage p{margin:8px 0 12px}
+}
+@media(max-height:700px),(prefers-reduced-motion:reduce){
+ #projects article{min-height:auto}
+}
+@media(max-height:510px){
+ .montage{height:auto}
+ .wall{position:relative}
+}
+@media(prefers-reduced-motion:reduce){
+ .scene,.demoWindow iframe{transition:none}
+ .demoPointer{display:none}
+ .montage{display:none}
+}
+
+@media(min-height:511px) and (max-height:700px) and (prefers-reduced-motion:no-preference){
+ #projects article{min-height:215svh}
+ #projects .stage{position:sticky;padding-block:12svh;gap:12px}
+ .stage dl{display:none}
+ .stage p{font-size:13px;margin:8px 0}
+ .walkthrough{height:min(58vw,34svh)}
+}

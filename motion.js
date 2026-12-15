@@ -1,5 +1,6 @@
 ;(()=>{
 const pointer=$('#pointer'), track={x:-500,y:-500}
+const showcase=createShowcase()
 const cases=all('article').map((node,i)=>{
  const [name,type,desc,story,repo,key,file,stack]=work[i]
  const stage=document.createElement('div')
@@ -11,10 +12,8 @@ const cases=all('article').map((node,i)=>{
  info.querySelector('.title').insertAdjacentHTML('afterend','<dl><dt>Type</dt><dd>'+type+'</dd><dt>Stack</dt><dd>'+stack+'</dd></dl>')
  info.querySelector('.btn').textContent='View case →'
  info.querySelector('.btn').classList.add('solid')
- const screen=media.querySelector('.display')
- if(i===2)screen.insertAdjacentHTML('beforeend','<img class="second" src="work/flow.jpg" alt="">')
- media.insertAdjacentHTML('beforeend','<i class="measure"></i><i class="scrub"></i>')
- return {node,media,screen,info,i}
+ const paint=showcase.install(media,i)
+ return {node,stage,info,paint}
 })
 const services=[
  ['AI integrations','I connect local image models to Discord and use language models to draft vehicle ads from verified specs.','PyTorch · Stable Diffusion · OpenAI',[0,2,1]],
@@ -32,35 +31,26 @@ services.forEach(([title,body,tags,ids],i)=>{
  row.onpointermove=e=>row.style.setProperty('--dx',Math.min(e.clientX*.25,innerWidth*.24)+'px')
  $('#services').append(row)
 })
-function measure(){
- for(const {media} of cases)media.querySelector('.measure').textContent=media.offsetWidth+' × '+media.offsetHeight
-}
 const navLinks=all('nav a')
 function scrub(){
  const h=innerHeight
  const section=sections.filter(el=>el.getBoundingClientRect().top<h*.48).pop()
  navLinks.forEach(a=>a.classList.toggle('current',a.hash==='#'+section?.id))
- for(const {node,media,screen,info,i} of cases){
+ showcase.wall()
+ for(const {node,stage,info,paint} of cases){
   const r=node.getBoundingClientRect()
   if(r.top>h||r.bottom<0)continue
-  const t=reduced ? .5 : clamp((h*.23-r.top)/(r.height-h*.54))
-  const k=Math.sin(Math.PI*t), side=i%2?-1:1
-  const scale=reduced?1:1+.28*k
-  const pan=(t-.5)*23
-  screen.style.setProperty('--camera','translate3d('+pan*side+'%,'+(i===3?12-t*30:0)+'%,0) rotateY('+(t-.5)*side*33+'deg) rotateX('+(t-.5)*-14+'deg) scale('+scale+')')
-  if(i===2){
-   const reveal=reduced?0:clamp((t-.4)*5)
-   screen.lastChild.style.clipPath='inset(0 '+(100-100*reveal)+'% 0 0)'
-   media.onclick=()=>enlarge(i,reveal>.5)
-   media.querySelector('.caption').firstChild.textContent=reveal>.5?'Dealer overview · Demo inventory ':captions[i]+' '
+  const distance=r.height-stage.offsetHeight
+  if(!reduced&&distance>5){
+   const t=clamp(-r.top/distance)
+   paint(t)
+   info.style.setProperty('--played',t*100+'%')
   }
-  media.style.setProperty('--played',t*100+'%')
-  info.style.setProperty('--played',t*100+'%')
  }
 }
 addEventListener('scroll',scrub,{passive:true})
-addEventListener('resize',()=>{measure();scrub()})
-measure();scrub()
+addEventListener('resize',scrub)
+scrub()
 const canvas=$('.signature canvas'),ctx=canvas.getContext('2d')
 let dots=[],paintId=0,visible=false,lastFrame=0,step=7
 const density=3
