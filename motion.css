@@ -192,6 +192,6 @@ footer{font-size:11px}footer time{margin:auto}footer a:last-child{margin-left:0}
 .mobileName{display:none}
 @media(pointer:coarse),(max-width:760px){
  .signature canvas{display:none}
- .signature .mobileName{display:flex;justify-content:center;align-items:center;width:100%;margin:0 auto clamp(22px,3vw,50px);padding:3vw 0;border-block:1px dashed var(--line);color:#eeeaff;-webkit-text-fill-color:#eeeaff;mix-blend-mode:normal;font:700 min(14vw,145px)/1 Inter;letter-spacing:-.068em;touch-action:pan-y pinch-zoom}
- .mobileName span{display:block;color:#eeeaff;-webkit-text-fill-color:#eeeaff}
+ .signature .mobileName{display:block;width:min(100%,940px);height:auto;margin:0 auto clamp(22px,3vw,50px);border-block:1px dashed var(--line);fill:#efeaff;mix-blend-mode:normal;touch-action:pan-y pinch-zoom;user-select:none;-webkit-tap-highlight-color:transparent}
+ .signature .mobileName path{fill:#efeaff;pointer-events:none}
 }

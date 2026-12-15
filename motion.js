@@ -113,16 +113,38 @@ addEventListener('scroll',scrub,{passive:true})
 addEventListener('resize',scrub)
 scrub()
 const mobileName=$('.mobileName')
-function waveLetters(origin){
- if(reduced||!mobileName.offsetWidth)return
- Array.from(mobileName.children).forEach((letter,i)=>{
-  if(!letter.animate)return
-  letter.getAnimations().forEach(anim=>anim.cancel())
-  letter.animate([{transform:'translateY(0)'},{transform:'translateY(-16%)',offset:.25},{transform:'translateY(5%)',offset:.55},{transform:'translateY(0)'}],{duration:620,delay:Math.abs(origin-i)*46,easing:'ease-out'})
- })
+const strips=Array.from(mobileName.children,path=>({path,x:Number(path.dataset.x)/190}))
+let wobbleId=0,wobbleStart=0,origin=0,amplitude=0,inView=false,idleTimer=0
+function wobble(now){
+ const elapsed=now-wobbleStart
+ for(const {path,x} of strips){
+  const age=elapsed-480*Math.abs(x-origin)
+  const y=age>0&&age<1000?amplitude*Math.sin(age*.019)*Math.exp(-age/310)*Math.min(1,(1000-age)/130):0
+  path.setAttribute('transform','translate(0 '+y.toFixed(3)+')')
+ }
+ if(inView&&elapsed<1500)wobbleId=requestAnimationFrame(wobble)
 }
-mobileName.addEventListener('pointerdown',e=>waveLetters((e.clientX-mobileName.getBoundingClientRect().left)/mobileName.offsetWidth*7))
-new IntersectionObserver(([e])=>{if(e.intersectionRatio>=.6)waveLetters(0)},{threshold:.6}).observe(mobileName)
+function sendWave(x,strength){
+ if(reduced||!inView)return
+ cancelAnimationFrame(wobbleId)
+ clearTimeout(idleTimer)
+ origin=x;amplitude=strength;wobbleStart=performance.now()
+ wobbleId=requestAnimationFrame(wobble)
+ idleTimer=setTimeout(()=>sendWave(origin<.5?1:0,2.2),4600)
+}
+mobileName.addEventListener('pointerdown',e=>{
+ const rect=mobileName.getBoundingClientRect()
+ sendWave(clamp((e.clientX-rect.left)/rect.width),5.8)
+},{passive:true})
+new IntersectionObserver(([entry])=>{
+ inView=entry.isIntersecting&&entry.intersectionRatio>=.45
+ if(inView)sendWave(0,4.5)
+ else{
+  cancelAnimationFrame(wobbleId)
+  clearTimeout(idleTimer)
+  strips.forEach(({path})=>path.removeAttribute('transform'))
+ }
+},{threshold:[0,.45]}).observe(mobileName)
 const canvas=$('.signature canvas'),ctx=canvas.getContext('2d')
 let dots=[],paintId=0,visible=false,lastFrame=0,step=7
 const density=3
