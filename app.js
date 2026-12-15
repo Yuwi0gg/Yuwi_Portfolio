@@ -1,0 +1,104 @@
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],pad=n=>String(n).padStart(2,'0'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const work=[
+['FrameBot','Local AI / Discord','I turned my RTX 2080 into a private image generator. A Discord command sends the prompt to my PC and returns a PNG.','I wanted to make images from Discord without paying for each generation. I connected a Python bot to Stable Diffusion 1.5 through PyTorch. The /imagine command accepts a prompt, style, image shape and optional seed. Reusing the settings makes it easier to compare variations. The PC needs to be awake and running the bot.','','framebot','framebot.jpg','Python · PyTorch · Stable Diffusion · Discord'],
+['MotorScout LK','Web scraping / Telegram','I built a tracker for Sri Lankan vehicle listings so I could spot price drops without reopening the same ads every day.','Python and Beautiful Soup extract listing details from permitted pages. SQLite keeps the asking-price history, notes and shortlist on my PC. Scheduled scans can send matching deals to Telegram. If a scan fails, the schedule pauses for review. I can compare similar listings, but those prices only reflect what sellers ask.','','scout','scout.jpg','Python · Beautiful Soup · SQLite · Telegram'],
+['MotorFlow','Dealership software / Python','One vehicle record powers a showroom listing, an ad package and a follow-up list for the dealer.','I built a public showroom and a separate dealer workspace. Dealers upload photos and verified specs once, then draft an ad with a template or optional AI assistance. They export the photos and copy, publish manually on the marketplace, and record the listing status, leads and next follow-up date.','','flow','automation.jpg','Python · JavaScript · JSON · OpenAI API'],
+['MediFind LK','Web app / Supabase','A web app that routes one availability request to multiple pharmacies and collects their replies in one place.','I built a prototype where a patient sends one enquiry and pharmacies can respond with availability. Patients can review replies and call to confirm stock. The demo supports separate patient, pharmacy and admin views. It does not provide live inventory.','MedFindlk','med','med.png','JavaScript · Supabase · Role-based access'],
+['VentureLink','Marketplace / Supabase','A place for Sri Lankan founders and investors to find each other.','I built separate paths for founders and investors. A founder can publish a business listing, an investor can send a proposal, and both can continue the conversation through direct messages. The MVP focuses on introductions.','','venture','venture.jpg','Supabase · Authentication · Messaging']]
+const captions=['Generation settings and completed request','Listing scan and alert preferences','Dealer automation · Demo inventory','Patient dashboard · Demo mode','Landing page · Website prototype']
+function screenshot(i){
+ const [name,,,,,key,file]=work[i]
+ return '<img src="work/'+file+'" alt="'+name+' — '+captions[i]+'">'
+}
+work.forEach(([name,type,desc,story,repo,key,art],i)=>{
+ $('#links').insertAdjacentHTML('beforeend','<a href="#'+key+'">'+pad(i+1)+' '+name+'</a>')
+ $('#projects').insertAdjacentHTML('beforeend','<article id="'+key+'"><div><div class="meta">'+pad(i+1)+' / 05 &nbsp; — &nbsp; '+type+'</div><h2 class="title">'+name+'<span>.</span></h2><p>'+desc+'</p><button class="btn">View project ↗</button></div><button class="art capture '+key+'" aria-label="Enlarge '+name+' screenshot"><span class="display">'+screenshot(i)+'</span><span class="caption">'+captions[i]+' <b>Zoom ↗</b></span></button></article>')
+ $('#'+key+' .btn').onclick=()=>project(i)
+ $('#'+key+' .art').onclick=()=>enlarge(i)
+})
+const viewer=document.createElement('dialog')
+viewer.id='viewer'
+document.body.append(viewer)
+function enlarge(i,overview=false){
+ const file=overview?'flow.jpg':work[i][6]
+ viewer.innerHTML='<div><strong>'+work[i][0]+'</strong><button id="magnify">Zoom in +</button><button class="exit">Close ×</button></div><section><img src="work/'+file+'" alt="'+(overview?'Dealer overview with demo inventory':captions[i])+'"></section>'
+ viewer.querySelector('.exit').onclick=()=>viewer.close()
+ viewer.querySelector('#magnify').onclick=e=>{e.target.textContent=viewer.querySelector('section').classList.toggle('zoomed')?'Zoom out −':'Zoom in +'}
+ viewer.showModal()
+}
+function project(i){
+ const [name,type,desc,story,repo,key,art,stack]=work[i]
+ show('<label>'+pad(i+1)+' / 05 &nbsp; '+type+'</label><h2>'+name+'</h2><div class=tech>'+stack+'</div><button class="inspect">'+screenshot(i)+'<span>'+captions[i]+' ↗</span></button>'+(i===2?'<button id="overview">View dealer overview ↗</button>':'')+'<p>'+story+'</p>'+(repo?'<a href="https://github.com/Yuwi0gg/'+repo+'">View on GitHub ↗</a>':'<a href="mailto:yuwanthar@gmail.com?subject='+encodeURIComponent(name+' demo')+'">Request a walkthrough ↗</a>')+'<button class=next>Next project &nbsp; / &nbsp; '+work[(i+1)%work.length][0]+' →</button>')
+ $('.inspect').onclick=()=>enlarge(i)
+ if(i===2)$('#overview').onclick=()=>enlarge(i,true)
+ $('.next').onclick=()=>project((i+1)%work.length)
+}
+function show(html){$('#content').innerHTML=html;if(!$('#panel').open)$('#panel').showModal();$('#panel').scrollTop=0;$('#panel .close').focus()}
+$('#resume').onclick=()=>show('<h2>Résumés</h2>'+[['General','General'],['Software & IT','Software_IT_Resume'],['Business & Data','Business_Data_Resume'],['Automation & RPA','Automation_RPA_Resume']].map(([name,file])=>'<a download href="Yuwantha_Rashmika_'+file+'.pdf">'+name+'<span>PDF ↓</span></a>').join(''))
+all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
+$('#panel').onclick=e=>{if(e.target===$('#panel'))$('#panel').close()}
+$('#copy').onclick=async function(){try{await navigator.clipboard.writeText('yuwanthar@gmail.com');this.textContent='Copied ✓'}catch{const range=document.createRange();range.setStart($('.email').firstChild,0);range.setEnd($('.email').firstChild,'yuwanthar@gmail.com'.length);getSelection().removeAllRanges();getSelection().addRange(range);this.textContent='Select email to copy'}setTimeout(()=>this.textContent='Copy email',2200)}
+function menu(open){$('header').classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',open);$('#menu').textContent=open?'Close ×':'Menu +'}
+$('#menu').onclick=()=>menu(!$('header').classList.contains('open'))
+all('header a').forEach(a=>a.onclick=()=>menu(false))
+onkeydown=e=>{if(e.key==='Escape')menu(false);if(e.key==='Tab')$('header').classList.remove('hide')}
+let ctx,sound=false
+function tone(n){if(!sound)return;const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=110*2**([0,7,12,15,19,24][n%6]/12);g.gain.setValueAtTime(.065,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.72);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.75)}
+$('.sound').onclick=function(){ctx??=new AudioContext();sound=!sound;this.setAttribute('aria-pressed',sound);this.innerHTML='<i>▂▅▃▆</i> Sound '+(sound?'on':'off');tone(2)}
+let film=$('#film'),timer
+function reel(short=false){
+ film.querySelector('.close').textContent=short?'Skip intro ↗':'Close reel ×';const scenes=short?['Hello<span>.</span>','YR<span>.</span>']:['Hello<span>.</span>','I’m Yuwantha',...work.map(x=>x[0]),'Colombo, LK','YR<span>.</span>']
+ const beat=short?470:1600
+ film.style.setProperty('--length',scenes.length*beat+'ms');film.showModal()
+ let i=0
+ function next(){if(i===scenes.length)return film.close();tone(i);const item=!short&&work[i-2];film.classList.toggle('feature',!!item);$('#visual').innerHTML=item?'<div class="reelShot">'+screenshot(i-2)+'</div><label>'+captions[i-2]+'</label>':'';$('#scene').innerHTML='<div style="color:'+(i%2?'#c7afff':'white')+'">'+scenes[i++]+'</div>';timer=setTimeout(next,beat)}
+ next()
+}
+film.onclose=()=>{$('#visual').innerHTML='';clearTimeout(timer);if(scrollY<10&&!reduced)$('h1').animate([{clipPath:'inset(100% 0 0)'},{clipPath:'inset(0)'}],{duration:720,easing:'ease-out'})}
+all('.play').forEach(b=>b.onclick=()=>reel())
+if(!reduced&&!location.hash&&scrollY===0)reel(true)
+let role=0
+function rotate(){all('.roles em').forEach((e,i)=>e.classList.toggle('active',i===role));role=(role+1)%3}
+rotate();if(!reduced)setInterval(rotate,2200)
+const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');observer.unobserve(e.target)}}))
+all('.split,article>div,.art,details,#about img,li,#contact h2').forEach(el=>{el.classList.add('reveal');observer.observe(el)})
+const sections=all('[data-title]'),art=all('.art'),steps=all('#idea h2'),clamp=n=>Math.min(1,Math.max(0,n))
+let prev=0,index=-1
+function update(){
+ const y=scrollY,h=innerHeight,frac=clamp(y/(document.documentElement.scrollHeight-h)),t=Math.round(frac*1800)
+ $("header").classList.toggle("scrolled",y>90)
+ if(Math.abs(y-prev)>3||y<20){$('header').classList.toggle('hide',y>90&&y>prev&&!$('header').classList.contains('open'));prev=y}
+ let current=sections.reduce((a,e,i)=>e.getBoundingClientRect().top<h*.48?i:a,0)
+ if(current!==index){index=current;tone(index);$('#chapter').textContent=pad(index+1)+' / 06 — '+sections[index].dataset.title}
+ $('#time').textContent='00:00:'+pad(Math.floor(t/60))+':'+pad(t%60)
+ $('#progress').style.width=(8+92*frac)+'%'
+ document.body.classList.toggle('inside',y>h*.6);const rect=$('#idea').getBoundingClientRect(),p=clamp(-rect.top/(rect.height-h))*2
+ steps.forEach((e,i)=>{let d=i-p;e.style.opacity=reduced?+(Math.round(p)===i):clamp(1-Math.abs(d)*1.6);if(!reduced)e.style.transform='translateY('+d*35+'vh) scale('+(1-.2*d)+')'})
+ if(reduced)return
+ $('#home').style.opacity=1-.7*clamp(y/h)
+ $('.photo').style.transform='scale('+(1+.2*clamp(y/h))+')'
+ art.forEach(e=>{let r=e.getBoundingClientRect();if(r.top<h&&r.bottom>0)e.style.setProperty('--y',((r.top+r.height/2-h/2)*-.085)+'px')})
+}
+onscroll=onresize=update;update()
+onpointermove=e=>{if(reduced||e.pointerType!=='mouse')return;$('#pointer').style.left=e.clientX+'px';$('#pointer').style.top=e.clientY+'px';$('.photo').style.translate=(e.clientX/innerWidth-.5)*32+'px '+(e.clientY/innerHeight-.5)*16+'px'}
+if(!reduced&&matchMedia('(pointer:fine)').matches){
+ let goal=0,frame=0
+ function glide(){
+  const distance=goal-scrollY
+  if(Math.abs(distance)<1.5){frame=0;scrollTo({top:goal,behavior:'instant'});return}
+  scrollTo({top:scrollY+Math.sign(distance)*Math.max(1,Math.abs(distance)*.15),behavior:'instant'})
+  frame=requestAnimationFrame(glide)
+ }
+ function stop(){cancelAnimationFrame(frame);frame=0}
+ for(const event of ['pointerdown','keydown','touchstart'])addEventListener(event,stop)
+ addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||!e.cancelable||$('dialog[open]')||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
+  if(Math.abs(e.deltaY)<40&&!frame&&!e.deltaMode)return
+  e.preventDefault()
+  goal=Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,(frame?goal:scrollY)+e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)))
+  if(!frame)frame=requestAnimationFrame(glide)
+ },{passive:false})
+}
+const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+function localTime(){$('time').textContent=clock.format(new Date())}
+localTime();setInterval(localTime,1000)
