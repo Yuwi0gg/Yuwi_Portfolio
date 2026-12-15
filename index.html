@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yuwantha Rashmika — Software, IT & Automation</title>
 <meta name="description" content="Yuwantha Rashmika builds Python automations, AI integrations and web applications in Colombo, Sri Lanka. Explore FrameBot, MotorScout LK and more.">
-<link rel="preload" href="portrait.png" as="image"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<link rel="preload" href="portrait.png" as="image"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><link rel="stylesheet" href="motion.css"><script defer src="motion.js"></script></head>
 <body>
-<header><a class="logo" href="#top" aria-label="Back home">YR<span>.</span></a><nav><a href="#work">Work</a><a href="#skills">Skills</a><a href="#about">About</a><a href="#contact">Contact</a></nav><button class="play">▶ Reel</button><button class="sound" aria-pressed="false"><i>▂▅▃▆</i> Sound off</button><button id="menu" aria-expanded="false">Menu +</button></header>
+<header><a class="logo" href="#top" aria-label="Back home">YR<span>.</span></a><nav><a href="#work">Work</a><a href="#skills">Services</a><a href="#about">About</a><a href="#contact">Contact</a></nav><button class="play">▶ Reel</button><button class="sound" aria-pressed="true"><i>▂▅▃▆</i> Sound on</button><button id="menu" aria-expanded="false">Menu +</button></header>
 <div class="frame" aria-hidden="true"><b>+</b><b>+</b><b>+</b><b>+</b></div>
 <aside aria-hidden="true"><span id="time"></span><span id="chapter"></span><span>Colombo, LK &nbsp; <time></time></span><div id="progress"></div></aside>
 <main id="top">
@@ -18,11 +18,8 @@
 <div class="grid pad"><label>02 &nbsp; / &nbsp; Project index</label><div class="split"><h2>Selected<br>work<span>.</span></h2><p>Five projects I built around everyday tasks, from generating images in Discord to spotting a price drop on a used car.</p></div><div id="links"></div></div>
 <div id="projects"></div></section>
 <section id="idea" data-title="Process"><div><h2>Where does<br>time go<span>?</span></h2><h2>Find the<br>repetition<span>.</span></h2><h2>Build a<br>shortcut<span>.</span></h2></div></section>
-<section class="grid pad" id="skills" data-title="Skills"><label>04 &nbsp; / &nbsp; Skills</label><h2>What I do<span>.</span></h2>
-<details open><summary>AI integrations</summary><p>I connect models to tools people already use. FrameBot runs Stable Diffusion locally, while MotorFlow can use the OpenAI API to draft vehicle descriptions from verified details.</p></details><details><summary>Web development</summary><p>I build responsive interfaces in React and JavaScript and connect them to databases with SQL and Supabase.</p></details>
-<details><summary>Databases &amp; APIs</summary><p>I use SQL and Supabase to store application data and manage access. In VentureLink, founders publish listings and investors send proposals through separate accounts.</p></details>
-<details><summary>Workflow automation</summary><p>I write Python scripts that run on a schedule, check for changes and send alerts. If a MotorScout scan fails, the scheduler pauses so I can inspect the error before it runs again.</p></details>
-<details><summary>Web scraping</summary><p>I use Python and Beautiful Soup to extract listing details from web pages. MotorScout LK saves each observation in SQLite so I can compare asking prices over time.</p></details>
+<section class="grid pad" id="skills" data-title="Services"><label>04 &nbsp; / &nbsp; Services</label><h2>What I do<span>.</span></h2>
+<div id="services"></div>
 </section>
 <section class="pad" id="about" data-title="About"><div><label>05 &nbsp; / &nbsp; About me</label><img src="about.png" loading="lazy" alt="Yuwantha in sunglasses"></div><div><h2>Hi, I’m<br>Yuwantha<span>.</span></h2>
 <p class="bio">I’m a software developer based in Colombo. I build web apps and use Python to automate tasks I’d otherwise do by hand.</p><p>I like building tools that fit into apps I already use. MotorScout LK tracks vehicle prices and sends matching listings to Telegram. With FrameBot, I can type a prompt in Discord and generate an image on my own GPU.</p>
@@ -32,7 +29,9 @@
 <section class="grid pad" id="contact" data-title="Contact"><label>06 &nbsp; / &nbsp; Contact</label><h2>Let’s talk<span>.</span></h2>
 <p>Have a project in mind or a role on your team?</p>
 <a class="email" href="mailto:yuwanthar@gmail.com">yuwanthar@gmail.com ↗</a> <button id="copy">Copy email</button>
-<footer><a href="https://github.com/Yuwi0gg">GitHub ↗</a><a href="https://www.linkedin.com/in/yuwantha-rashmika/">LinkedIn ↗</a><a href="#top">Back to top ↑</a></footer></section>
+<div class="socials"><a href="https://github.com/Yuwi0gg">GH &nbsp; Yuwi0gg ↗</a><a href="https://www.linkedin.com/in/yuwantha-rashmika/">IN &nbsp; Yuwantha Rashmika ↗</a><a href="mailto:yuwanthar@gmail.com">@ &nbsp; Send an email ↗</a><button onclick="document.getElementById('resume').click()">CV &nbsp; Résumés ↓</button></div>
+<div class="signature"><canvas aria-label="Yuwantha" role="img"></canvas><b>Software development &amp; automation</b><small>Colombo &nbsp; / &nbsp; Sri Lanka</small></div>
+<footer>© 2026 Yuwantha Rashmika <time id="cmb"></time><a href="#top">Back to top ↑</a></footer></section>
 </div></main>
 <dialog id="panel"><button class="close">Close ×</button><div id="content"></div></dialog>
 <dialog id="film"><button class="close">Skip intro ↗</button><div id="visual"></div><div id="scene"></div><div class="timeline"></div></dialog>

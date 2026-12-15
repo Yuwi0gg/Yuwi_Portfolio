@@ -18,7 +18,9 @@ The project links open screenshots. MotorFlow and MediFind use demo data, and Ve
 
 ## About the site
 
-Version 4 uses HTML, CSS and vanilla JavaScript. The site includes a project reel, scroll-driven transitions, a screenshot viewer with zoom, optional sound and four downloadable résumés. It respects the browser’s reduced-motion preference.
+Version 6 uses HTML, CSS and vanilla JavaScript. The site includes a project reel, scroll-driven transitions, a screenshot viewer with zoom, optional sound and four downloadable résumés. It respects the browser’s reduced-motion preference.
+
+The dotted YUWANTHA signature reacts to the mouse. Sound starts enabled and waits for interaction. Use the header sound button to mute clicks, section tones and reel notes. The browser remembers your choice when local storage is available.
 
 ## Run locally
 
@@ -44,6 +46,7 @@ Open [localhost:8000](http://localhost:8000/). Press Ctrl+C in the terminal to s
 | --- | --- |
 | `index.html` | Introduction, skills, education, contact links and page metadata |
 | `app.js` | Project descriptions, screenshot captions, reel, zoom controls and résumé links |
+| `motion.js` and `motion.css` | Scroll-controlled project scenes, service previews, pointer coordinates and particle signature |
 | `style.css` | Typography, colors, layout, responsive styles and motion |
 | `work/` | Project screenshots |
 | `portrait.png` and `about.png` | Hero and About portraits |

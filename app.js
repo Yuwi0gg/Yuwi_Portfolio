@@ -12,7 +12,7 @@ function screenshot(i){
 }
 work.forEach(([name,type,desc,story,repo,key,art],i)=>{
  $('#links').insertAdjacentHTML('beforeend','<a href="#'+key+'">'+pad(i+1)+' '+name+'</a>')
- $('#projects').insertAdjacentHTML('beforeend','<article id="'+key+'"><div><div class="meta">'+pad(i+1)+' / 05 &nbsp; — &nbsp; '+type+'</div><h2 class="title">'+name+'<span>.</span></h2><p>'+desc+'</p><button class="btn">View project ↗</button></div><button class="art capture '+key+'" aria-label="Enlarge '+name+' screenshot"><span class="display">'+screenshot(i)+'</span><span class="caption">'+captions[i]+' <b>Zoom ↗</b></span></button></article>')
+ $('#projects').insertAdjacentHTML('beforeend','<article id="'+key+'"><div><div class="meta">'+pad(i+1)+' / 05 &nbsp; — &nbsp; '+type+'</div><h2 class="title">'+name+'<span>.</span></h2><p>'+desc+'</p><button class="btn">View project ↗</button></div><button class="art capture '+key+'" aria-label="Enlarge '+name+' screenshot"><span class="display">'+screenshot(i)+'</span><span class="caption">'+captions[i]+' <b>Zoom +</b></span></button></article>')
  $('#'+key+' .btn').onclick=()=>project(i)
  $('#'+key+' .art').onclick=()=>enlarge(i)
 })
@@ -42,9 +42,59 @@ function menu(open){$('header').classList.toggle('open',open);$('#menu').setAttr
 $('#menu').onclick=()=>menu(!$('header').classList.contains('open'))
 all('header a').forEach(a=>a.onclick=()=>menu(false))
 onkeydown=e=>{if(e.key==='Escape')menu(false);if(e.key==='Tab')$('header').classList.remove('hide')}
-let ctx,sound=false
-function tone(n){if(!sound)return;const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=110*2**([0,7,12,15,19,24][n%6]/12);g.gain.setValueAtTime(.065,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.72);o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.75)}
-$('.sound').onclick=function(){ctx??=new AudioContext();sound=!sound;this.setAttribute('aria-pressed',sound);this.innerHTML='<i>▂▅▃▆</i> Sound '+(sound?'on':'off');tone(2)}
+const soundButton=$('.sound')
+let ctx,master,sound=true
+try{sound=localStorage.getItem('yr-audio')!=='off'}catch{}
+function showSound(){
+ soundButton.setAttribute('aria-pressed',String(sound))
+ soundButton.innerHTML='<i>▂▅▃▆</i> Sound '+(sound?'on':'off')
+ if(master)master.gain.value=sound?1:0
+}
+showSound()
+function unlockAudio(){
+ if(!sound)return
+ try{
+  if(!ctx){
+   ctx=new (window.AudioContext||window.webkitAudioContext)()
+   master=ctx.createGain()
+   master.connect(ctx.destination)
+  }
+  if(ctx.state!=='running')ctx.resume().catch(()=>{})
+ }catch{soundButton.hidden=true}
+}
+function note(hz,end,level,length,delay=0,type='sine'){
+ if(!sound||!master)return
+ const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain()
+ o.type=type
+ o.frequency.setValueAtTime(hz,t)
+ o.frequency.exponentialRampToValueAtTime(end,t+length*.65)
+ g.gain.setValueAtTime(0,t)
+ g.gain.linearRampToValueAtTime(level,t+.002)
+ g.gain.exponentialRampToValueAtTime(.0001,t+length)
+ o.connect(g).connect(master)
+ o.start(t);o.stop(t+length+.01)
+}
+function clickSound(){
+ unlockAudio()
+ note(1360,420,.14,.055,0,'triangle')
+ note(2350,1450,.048,.031,.012)
+ note(320,150,.09,.085)
+}
+function tone(n){
+ const hz=110*2**([0,7,12,15,19,24][n%6]/12)
+ note(hz,hz,.055,.72)
+}
+soundButton.onclick=()=>{
+ sound=!sound
+ showSound()
+ try{localStorage.setItem('yr-audio',sound?'on':'off')}catch{}
+ if(sound)clickSound()
+}
+document.addEventListener('click',e=>{
+ if(e.isTrusted&&!soundButton.contains(e.target))clickSound()
+},true)
+document.addEventListener('pointerdown',unlockAudio,true)
+document.addEventListener('keydown',unlockAudio,true)
 let film=$('#film'),timer
 function reel(short=false){
  film.querySelector('.close').textContent=short?'Skip intro ↗':'Close reel ×';const scenes=short?['Hello<span>.</span>','YR<span>.</span>']:['Hello<span>.</span>','I’m Yuwantha',...work.map(x=>x[0]),'Colombo, LK','YR<span>.</span>']
@@ -61,13 +111,12 @@ let role=0
 function rotate(){all('.roles em').forEach((e,i)=>e.classList.toggle('active',i===role));role=(role+1)%3}
 rotate();if(!reduced)setInterval(rotate,2200)
 const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');observer.unobserve(e.target)}}))
-all('.split,article>div,.art,details,#about img,li,#contact h2').forEach(el=>{el.classList.add('reveal');observer.observe(el)})
+all('.split,#about img,li,#contact h2').forEach(el=>{el.classList.add('reveal');observer.observe(el)})
 const sections=all('[data-title]'),art=all('.art'),steps=all('#idea h2'),clamp=n=>Math.min(1,Math.max(0,n))
 let prev=0,index=-1
 function update(){
  const y=scrollY,h=innerHeight,frac=clamp(y/(document.documentElement.scrollHeight-h)),t=Math.round(frac*1800)
  $("header").classList.toggle("scrolled",y>90)
- if(Math.abs(y-prev)>3||y<20){$('header').classList.toggle('hide',y>90&&y>prev&&!$('header').classList.contains('open'));prev=y}
  let current=sections.reduce((a,e,i)=>e.getBoundingClientRect().top<h*.48?i:a,0)
  if(current!==index){index=current;tone(index);$('#chapter').textContent=pad(index+1)+' / 06 — '+sections[index].dataset.title}
  $('#time').textContent='00:00:'+pad(Math.floor(t/60))+':'+pad(t%60)
@@ -77,13 +126,13 @@ function update(){
  if(reduced)return
  $('#home').style.opacity=1-.7*clamp(y/h)
  $('.photo').style.transform='scale('+(1+.2*clamp(y/h))+')'
- art.forEach(e=>{let r=e.getBoundingClientRect();if(r.top<h&&r.bottom>0)e.style.setProperty('--y',((r.top+r.height/2-h/2)*-.085)+'px')})
 }
 onscroll=onresize=update;update()
 onpointermove=e=>{if(reduced||e.pointerType!=='mouse')return;$('#pointer').style.left=e.clientX+'px';$('#pointer').style.top=e.clientY+'px';$('.photo').style.translate=(e.clientX/innerWidth-.5)*32+'px '+(e.clientY/innerHeight-.5)*16+'px'}
 if(!reduced&&matchMedia('(pointer:fine)').matches){
  let goal=0,frame=0
  function glide(){
+  goal=Math.min(goal,document.documentElement.scrollHeight-innerHeight)
   const distance=goal-scrollY
   if(Math.abs(distance)<1.5){frame=0;scrollTo({top:goal,behavior:'instant'});return}
   scrollTo({top:scrollY+Math.sign(distance)*Math.max(1,Math.abs(distance)*.15),behavior:'instant'})
@@ -100,5 +149,5 @@ if(!reduced&&matchMedia('(pointer:fine)').matches){
  },{passive:false})
 }
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',hour:'2-digit',minute:'2-digit',second:'2-digit'})
-function localTime(){$('time').textContent=clock.format(new Date())}
+function localTime(){$('time').textContent=$('#cmb').textContent=clock.format(new Date())}
 localTime();setInterval(localTime,1000)
