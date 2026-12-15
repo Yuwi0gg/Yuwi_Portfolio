@@ -145,49 +145,98 @@ footer{font-size:11px}footer time{margin:auto}footer a:last-child{margin-left:0}
 
 
 @media(prefers-reduced-motion:reduce){#idea strong{animation:none}#idea>div:before,.typeCard i{transition:none}}
-.cinema,#film.movieMode :is(#scene,.timeline),.filmView[hidden],.inProject .filmCover,.cinema:not(.inProject) .filmBody{display:none}
-#film.movieMode{cursor:auto;overscroll-behavior:contain;padding:0}
-#film.movieMode .cinema{display:block;position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 70% 42%,#38255f,transparent 68%),#0d0917}
-#film.movieMode .outro{background:#bba4ff;color:#100b1b}
-#film.movieMode .close{top:4%;right:4%;border-radius:30px}
-.filmBrand,.filmControls{position:absolute;left:4%;right:4%;z-index:2;display:flex;align-items:center}
-.filmBrand{top:4%;height:40px;font:bold 26px Inter;letter-spacing:-.08em;pointer-events:none}
-.cinema b,.filmCopy small{color:#c1a9ff}
-.filmBrand span,.filmSub,.filmChrome,.filmControls,.filmCopy small{font:12px DM;letter-spacing:.06em;text-transform:uppercase}
-.filmBrand span{margin-left:20px}
-.filmCover,.filmBody{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.filmCover{flex-direction:column;text-align:center}
-.filmTitle{position:relative;font:700 min(15vw,20svh)/.91 Inter;text-transform:uppercase;letter-spacing:-.078em;text-shadow:0 5px 60px #0e092580;padding:.06em}
-.filmSub{position:relative;margin-top:5svh}
-.outro .photo{display:none}
-.outro b{color:white}
-.outro .filmSub{font:500 clamp(18px,3vw,48px) Inter;letter-spacing:-.04em;text-transform:none}
-.filmBody{inset:14% 5%;gap:4vw}
-.filmCopy{width:28%;flex:none}
-.filmCopy small{margin:0;text-align:left}
-.filmCopy strong{display:block;font:700 min(4.1vw,7svh)/.98 Inter;letter-spacing:-.075em;margin:2svh 0}
-.filmCopy p{font:400 clamp(16px,1.5vw,28px)/1.3 Inter;letter-spacing:-.025em;color:#d6cfe4;min-height:3.9em}
-.filmMonitor{min-width:0;flex:1;display:grid;grid-template-rows:34px minmax(0,1fr);height:min(64svh,34vw);border:1px solid #ffffff40;border-radius:14px;box-shadow:0 30px 85px #0008;overflow:hidden;background:#161420}
-.filmMonitor.wideShot{height:min(60svh,27vw)}
-.filmChrome{display:flex;align-items:center;justify-content:center;font-size:10px;position:relative;color:#d4c9ec}
-.filmChrome i{position:absolute;left:16px;width:6px;height:6px;border-radius:50%;background:#c2acfd;box-shadow:11px 0 #8976b4,22px 0 #564a70}
-.filmControls{bottom:3%;gap:2vw}
-.filmControls input{flex:1;min-width:0;accent-color:#b89dff;cursor:pointer;height:40px}
-.outro input{accent-color:#150d2a}
-.filmControls button{min-width:78px;min-height:44px}
-.filmWipe{position:absolute;inset:-1%;pointer-events:none;background:#c4afff;z-index:1;transform:translateY(-101%)}
-@media(max-aspect-ratio:1/1){
-.filmBody{flex-direction:column;gap:3svh;inset:12% 5%}
-.filmCopy{width:100%}
-.filmCopy strong{font-size:min(10vw,6svh);margin:1svh 0}
-.filmCopy p{min-height:2.6em}
-.filmMonitor{width:100%;height:min(51svh,114vw);flex:0 1 auto}
-.filmMonitor.wideShot{height:calc(47vw + 34px)}
-.filmControls,.filmControls button,.filmBrand span,.filmSub{font-size:10px}
-.filmControls button{min-width:57px}
-.filmControls output{letter-spacing:0}
+/* The index and film are separate native dialogs. The page keeps its place. */
+header .play span{color:inherit}
+#menu,#menuClose{display:flex;align-items:center;gap:9px;min-height:44px}
+#menu i,#menuClose i{position:relative;display:block;width:18px;height:16px;margin:0;color:inherit}
+#menu i:before,#menu i:after,#menuClose i:before,#menuClose i:after{content:'';position:absolute;left:0;top:4px;width:100%;height:1px;background:currentColor}
+#menu i:after{top:10px}
+#menuClose i:before,#menuClose i:after{top:7px;transform:rotate(45deg)}
+#menuClose i:after{transform:rotate(-45deg)}
+header .play{min-height:44px}
+@media(max-width:900px){header .play span{display:none}}
+@media(max-width:760px){header .play{display:none}}
+#indexMenu{position:fixed;inset:0;margin:0;border:0;width:100%;max-width:none;height:100%;max-height:none;padding:0 var(--pad);color:var(--fg);background:#0d0913;overscroll-behavior:contain;overflow:auto;cursor:auto}
+#indexMenu::backdrop,#film.movieMode::backdrop{background:transparent}
+#indexMenu[open]{display:flex;flex-direction:column;animation:indexOpen .45s cubic-bezier(.2,.73,.17,1) both}
+@keyframes indexOpen{from{clip-path:ellipse(90% 0 at 50% 0)}to{clip-path:ellipse(90% 125% at 50% 0)}}
+.indexHead{display:flex;align-items:center;gap:max(16px,2vw);padding:calc(var(--edge) + 14px) 0 20px}
+.indexHead .logo{margin-right:auto}
+.indexHead button,.indexContacts :is(button,a){min-height:44px;touch-action:manipulation}
+.indexContent{width:min(100%,1050px);margin:auto auto 0;padding:20px 0 max(env(safe-area-inset-bottom),4svh)}
+.indexLabel,.indexContacts{font:12px DM,monospace;letter-spacing:.07em;color:#aaa2b9;text-transform:uppercase}
+.indexLabel{margin:0 0 16px}
+#indexMenu nav{margin:0;display:grid;grid-template-columns:100%;gap:0;align-items:stretch}
+#indexMenu nav>*{display:flex;align-items:center;text-align:left;white-space:nowrap;min-height:46px;font:700 clamp(31px,min(12vw,9.6svh),88px)/1.13 Inter,sans-serif;letter-spacing:-.068em;padding:.135em 0 .15em;border-top:1px solid #dcd0ff24;border-bottom:0;margin:0;animation:indexRow .48s cubic-bezier(.18,.77,.25,1) both}
+#indexMenu nav>:nth-child(1){animation-delay:.09s}
+#indexMenu nav>:nth-child(2){animation-delay:.14s}
+#indexMenu nav>:nth-child(3){animation-delay:.19s}
+#indexMenu nav>:nth-child(4){animation-delay:.24s}
+#indexMenu nav>.play{animation-delay:.29s;color:var(--a);font-size:clamp(23px,min(8vw,7svh),63px);border-bottom:1px solid #dcd0ff24;padding-block:.23em}
+#indexMenu nav>.play:hover{color:white}
+#indexMenu nav small{flex:0 0 10%;font:clamp(10px,1vw,13px) DM,monospace;letter-spacing:.06em;text-align:left;margin:0;color:#aaa2b9}
+#indexMenu nav a.current:before{display:none}
+#indexMenu nav a.current small{color:var(--a)}
+@keyframes indexRow{from{clip-path:inset(0 0 100%);transform:translateY(26px)}to{clip-path:inset(0);transform:none}}
+.indexContacts{display:flex;flex-wrap:wrap;align-items:center;column-gap:clamp(12px,3.3vw,40px);margin-top:clamp(9px,2.6svh,32px);color:#d1c8dd;animation:indexRow .45s .33s both}
+.indexContacts a{display:inline-flex;align-items:center}
+.indexContacts a:first-child{font:clamp(14px,1.4vw,20px) DM,monospace;text-transform:none;letter-spacing:-.035em;margin-right:auto}
+@media(max-width:760px){
+ .indexHead button,.indexLabel,.indexContacts :is(button,a){font-size:11px}
+ #indexMenu nav small{flex-basis:10.5%}
 }
-@media(max-height:510px){.filmBrand,#film.movieMode .close{top:1%}.filmControls{bottom:0}.filmCopy p{font-size:13px}}
+@media(max-width:505px){
+ .indexContacts a:first-child{flex-basis:100%;font-size:clamp(16px,4.8vw,21px)}
+ .indexContacts{justify-content:space-between}
+}
+@media(max-height:565px){
+ .indexHead{padding:4px 0}
+ .indexContent{padding:6px 0}
+ .indexLabel{display:none}
+ .indexContacts{margin-top:0}
+ #indexMenu nav>*{padding:2px 0;font-size:min(7vw,8svh);min-height:39px}
+ #indexMenu nav>.play{font-size:min(5vw,6.2svh);padding:4px 0}
+}
+
+.cinema,#film.movieMode :is(#scene,.timeline){display:none}
+#film.movieMode{cursor:auto;position:fixed;inset:0;margin:0;overscroll-behavior:contain;padding:0;background:#0d0916}
+#film.movieMode .cinema{display:block;position:absolute;inset:0;overflow:hidden}
+#film.movieMode canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#film.movieMode{--closeW:132px;--audioW:132px;--topFilm:max(env(safe-area-inset-top),5.3%);--ctrlH:42px}
+#film.movieMode .close,#filmSound,.filmCue,.filmControls,.filmControls button{font:11px DM,monospace;letter-spacing:.065em;text-transform:uppercase}
+#film.movieMode .close,#filmSound,.filmCue{position:absolute;top:var(--topFilm);z-index:2;display:flex;align-items:center;justify-content:center;background:#0d0916f2;color:var(--fg);height:var(--ctrlH);border:1px solid #dbceff4f;padding:0}
+#film.movieMode .close{right:5%;width:var(--closeW);left:auto}
+#filmSound{right:calc(5% + var(--closeW) + 8px);width:var(--audioW)}
+#filmSound i{margin-right:8px}
+.filmCue{left:5%;border-color:transparent;padding:0 12px;white-space:pre}
+#film.movieMode :is(.close,#filmSound):hover{background:#302244}
+.filmControls{position:absolute;bottom:max(env(safe-area-inset-bottom),2.8%);left:5%;right:5%;display:flex;align-items:center;gap:clamp(9px,2vw,32px);padding:0 12px;min-height:44px;color:var(--fg);background:#0d0916e8;border:1px solid #dbceff26}
+.filmControls button{min-width:60px;min-height:44px;text-align:left;white-space:nowrap}
+.filmControls output{white-space:nowrap}
+.filmControls input{cursor:pointer;appearance:none;-webkit-appearance:none;margin:0;height:40px;background:transparent;flex:1;min-width:0}
+.filmControls input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--a) var(--elapsed,0%),#b8aed14d var(--elapsed,0%))}
+.filmControls input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:var(--a);width:11px;height:11px;margin-top:-4.5px;border-radius:50%}
+.filmControls input::-moz-range-track{height:2px;background:#b8aed14d}
+.filmControls input::-moz-range-progress{height:2px;background:var(--a)}
+.filmControls input::-moz-range-thumb{border:none;width:11px;height:11px;border-radius:50%;background:var(--a)}
+@media(max-width:700px),(max-height:540px){
+ #film.movieMode{--closeW:114px;--audioW:114px;--ctrlH:44px;--topFilm:max(4.75%,env(safe-area-inset-top))}
+ #film.movieMode .close,#filmSound,.filmCue,.filmControls,.filmControls button{font-size:10px}
+ .filmCue{padding:0 6px}
+ .filmControls{left:4%;right:4%;padding:0 9px}
+ .filmControls button{min-width:53px}
+}
+@media(max-width:520px){
+ .filmCue{height:auto;top:auto;bottom:calc(max(env(safe-area-inset-bottom),2.8%) + 52px);padding:2px 4px;font-size:9px}
+ #film.movieMode .close{right:calc(50% - var(--closeW) - 4px)}
+ #filmSound{right:calc(50% + 4px)}
+}
+@media(max-height:530px){
+ #film.movieMode{--topFilm:2%;--ctrlH:35px}
+ .filmControls{bottom:1%;min-height:34px}
+ .filmControls button,.filmControls input{height:34px;min-height:34px}
+}
+@media(max-height:530px) and (max-width:520px){.filmCue{display:none}}
 
 .nameField{position:relative;margin:0 auto clamp(22px,3vw,50px);width:min(100%,max(61vw,580px),940px);aspect-ratio:6.6;border-block:1px dashed var(--line)}
 .signature .nameField canvas,.nameField .mobileName{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;user-select:none;-webkit-tap-highlight-color:transparent}

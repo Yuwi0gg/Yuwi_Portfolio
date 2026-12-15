@@ -38,19 +38,28 @@ $('#resume').onclick=()=>show('<h2>Résumés</h2>'+[['General','General'],['Soft
 all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 $('#panel').onclick=e=>{if(e.target===$('#panel'))$('#panel').close()}
 $('#copy').onclick=async function(){try{await navigator.clipboard.writeText('yuwanthar@gmail.com');this.textContent='Copied ✓'}catch{const range=document.createRange();range.setStart($('.email').firstChild,0);range.setEnd($('.email').firstChild,'yuwanthar@gmail.com'.length);getSelection().removeAllRanges();getSelection().addRange(range);this.textContent='Select email to copy'}setTimeout(()=>this.textContent='Copy email',2200)}
-function menu(open){$('header').classList.toggle('open',open);$('#menu').setAttribute('aria-expanded',open);$('#menu').textContent=open?'Close ×':'Menu +'}
-$('#menu').onclick=()=>menu(!$('header').classList.contains('open'))
-all('header a').forEach(a=>a.onclick=()=>menu(false))
-onkeydown=e=>{if(e.key==='Escape')menu(false);if(e.key==='Tab')$('header').classList.remove('hide')}
-const soundButton=$('.sound')
+const menuDialog=$('#indexMenu'),menuButton=$('#menu')
+menuButton.onclick=()=>{
+ menuButton.setAttribute('aria-expanded','true')
+ menuDialog.showModal()
+ menuDialog.scrollTop=0
+ loadFilmImages()
+}
+menuDialog.onclose=()=>menuButton.setAttribute('aria-expanded','false')
+$('#menuClose').onclick=()=>menuDialog.close()
+all('#indexMenu a').forEach(link=>link.addEventListener('click',()=>menuDialog.close()))
+$('#menuCV').onclick=()=>{menuDialog.close();$('#resume').click()}
+const soundSwitches=all('.sound,#filmSound')
 let ctx,master,sound=true
 const tapAudio=new Audio('tap.wav')
 tapAudio.preload='auto'
 let finger=null,lastTap=-Infinity,tapId=0
 try{sound=localStorage.getItem('yr-audio')!=='off'}catch{}
 function showSound(){
- soundButton.setAttribute('aria-pressed',String(sound))
- soundButton.innerHTML='<i>▂▅▃▆</i> Sound '+(sound?'on':'off')
+ for(const control of soundSwitches){
+  control.setAttribute('aria-pressed',String(sound))
+  control.innerHTML='<i aria-hidden="true">▂▅▃▆</i> Sound '+(sound?'on':'off')
+ }
  if(master)master.gain.value=sound?1:0
  if(!sound){tapId++;tapAudio.pause()}
 }
@@ -102,10 +111,11 @@ function tone(n){
  const hz=110*2**([0,7,12,15,19,24][n%6]/12)
  note(hz,hz,.055,.72)
 }
-soundButton.onclick=()=>{
+for(const control of soundSwitches)control.onclick=()=>{
  sound=!sound
  showSound()
  try{localStorage.setItem('yr-audio',sound?'on':'off')}catch{}
+ if(control.id==='filmSound')syncScore()
  if(sound)clickSound(performance.now()-lastTap<700)
 }
 const passiveCapture={passive:true,capture:true}
@@ -125,130 +135,125 @@ document.addEventListener('touchend',e=>{
  finger=null
  if(!e.isTrusted)return
  lastTap=performance.now()
- if(!tap||soundButton.contains(e.target)){unlockAudio();return}
+ if(!tap||e.target.closest('.sound,#filmSound')){unlockAudio();return}
  clickSound(true)
 },passiveCapture)
 document.addEventListener('click',e=>{
- if(!e.isTrusted||soundButton.contains(e.target))return
+ if(!e.isTrusted||e.target.closest('.sound,#filmSound'))return
  // Ignore the compatibility click after touchend, while keeping keyboard activation.
  if(e.detail!==0&&performance.now()-lastTap<700)return
  clickSound(e.pointerType==='touch')
 },true)
 document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')unlockAudio()},true)
 document.addEventListener('keydown',unlockAudio,true)
-let film=$('#film'),timer
-const movie=$('.cinema'),monitor=$('.filmMonitor'),seek=$('.filmControls input'),filmPlay=$('#filmPlay'),filmSound=$('#filmSound')
-const score=$('#film audio')
-score.preload='metadata'
+const film=$('#film'),filmCanvas=$('.cinema canvas'),score=$('#film audio')
+const seek=$('.filmControls input'),filmPlay=$('#filmPlay'),cue=$('.filmCue')
+const duration=Number(seek.max)
+const filmImages={}
+const drawFilm=portfolioFilm(filmCanvas,filmImages,reduced)
+let position=0,previousTime=0,playing=false,animation=0,timer
 score.volume=.63
+
+function loadFilmImages(){
+ if(filmImages.about)return
+ const files={about:'about.png',frame:'work/framebot.jpg',flow:'work/flow.jpg',ads:'work/automation.jpg',med:'work/med.png',link:'work/venture.jpg'}
+ for(const [key,path] of Object.entries(files)){
+  const image=filmImages[key]=new Image()
+  image.onload=()=>{
+   if(key==='about')filmImages.inverse=filmNegative(document.createElement('canvas'),image)
+   if(isMovie()&&!playing)compose()
+  }
+  image.src=path
+ }
+}
+function isMovie(){return film.open&&film.classList.contains('movieMode')}
+function sizeFilm(){
+ if(!isMovie())return
+ const w=film.clientWidth,h=film.clientHeight
+ // Keep small type crisp and bound memory on high-density phones.
+ const scale=Math.min(window.devicePixelRatio||1,2.5,1920/Math.max(w,h))
+ filmCanvas.width=Math.max(1,Math.round(w*scale))
+ filmCanvas.height=Math.max(1,Math.round(h*scale))
+ compose()
+}
+new ResizeObserver(sizeFilm).observe(film)
+document.fonts.ready.then(()=>{
+ drawFilm.clearMetrics()
+ if(isMovie())compose()
+})
 function syncScore(){
- if(!playing||!sound||!film.open||document.hidden){score.pause();return}
- if(Math.abs(score.currentTime-position)>.16)score.currentTime=position
+ if(!playing||!sound||!isMovie()||document.hidden){score.pause();return}
+ if(Math.abs(score.currentTime-position)>.09)score.currentTime=position
  if(score.paused)score.play().catch(()=>{})
 }
-const shots=[],duration=36
-const lines=[
- ['Turn a Discord prompt into an image.','Review the result and its settings.'],
- ['Choose which listings to track.','Get price drops on Telegram.'],
- ['Manage a dealership’s inventory.','Prepare listings for publication.'],
- ['Send one request to nearby pharmacies.','Track replies in one place.'],
- ['Explore Sri Lankan businesses.','Filter opportunities by industry.']
-]
-let position=0,cut=-2,previousTime=0,playing=false,animation=0
 function runFilm(on){
  playing=on
- syncScore()
  previousTime=0
- filmPlay.textContent=on?'Ⅱ Pause':position>=duration?'↻ Replay':'▶ Play'
+ syncScore()
+ filmPlay.textContent=on?'Ⅱ Pause':'▶ Play'
  cancelAnimationFrame(animation)
- if(on)animation=requestAnimationFrame(frameFilm)
-}
-function frameFilm(now){
- if(!playing||!film.open)return
- if(previousTime&&!document.hidden)position=Math.min(duration,position+(now-previousTime)/1000)
- previousTime=now
- if(sound&&!score.paused&&score.readyState>=3&&Math.abs(score.currentTime-position)>.3)score.currentTime=position
- compose()
- if(position>=duration)runFilm(false)
- else animation=requestAnimationFrame(frameFilm)
-}
-document.addEventListener('visibilitychange',()=>{previousTime=0;syncScore()})
-function hideShot(){
- if(shots[cut]){shots[cut].draw.activate(false);shots[cut].box.hidden=true}
- cut=-2
+ if(on&&!document.hidden)animation=requestAnimationFrame(frameFilm)
 }
 function compose(){
- const n=position<3?-1:Math.min(5,Math.floor((position-3)/6))
- const u=n<0?position/3:n===5?(position-33)/3:(position-3-6*n)/6
- const smooth=x=>{x=clamp(x);return x*x*(3-2*x)}
- const project=!!work[n]
- if(cut!==n){
-  hideShot()
-  cut=n
-  movie.classList.toggle('inProject',project)
-  movie.classList.toggle('outro',n===5)
-  if(project){
-   if(!shots[n]){
-    const box=document.createElement('div')
-    box.className='filmView demoWindow'
-    monitor.append(box)
-    shots[n]={box,draw:window.reelTour(box,n,false)}
-   }
-   shots[n].box.hidden=false
-   shots[n].draw.activate(true)
-   $('.filmCopy small').textContent=pad(n+1)+' / 05'
-   $('.filmCopy strong').textContent=work[n][0]
-   $('.filmChrome span').textContent=work[n][1]
-   monitor.classList.toggle('wideShot',n===0)
-  }else{
-   $('.filmTitle').innerHTML=n<0?'Yuwantha<br><b>Rashmika</b>':'Let’s talk<b>.</b>'
-   $('.filmSub').textContent=n<0?'Software development  /  Automation':'yuwanthar@gmail.com'
-  }
-
- }
- const a=reduced?1:smooth(u*6)
- const leave=n===5||reduced?0:smooth((u-.89)/.11)
- if(project){
-  const t=clamp((u-.06)/.84)
-  shots[n].draw(t)
-  const line=lines[n][+(t>=.55)]
-  const caption=$('.filmCopy p')
-  if(caption.textContent!==line)caption.textContent=line
-  caption.style.opacity=reduced?1:smooth(Math.abs(t-.55)*16)
-  $('.filmCopy').style.transform='translateY('+(1-a)*30+'px)'
-  monitor.style.transform=reduced?'none':'perspective(1500px) translateY('+((1-a)*11-leave*4)+'%) rotateY('+((n%2?1:-1)*(1-a)*9)+'deg) scale('+(.92+.065*a+.035*u)+')'
-  monitor.style.opacity=.6+.4*a
- }else{
-  $('.filmCover').style.transform=reduced?'none':'scale('+(1.06-.06*smooth(u))+')'
-  $('.filmTitle').style.clipPath='inset(0 0 '+(1-a)*100+'% 0)'
-  $('.filmSub').style.opacity=reduced?1:smooth((u-.14)*5)
- }
- $('.filmWipe').style.transform='translateY('+(leave>0?100*(1-leave):n<0||reduced?-101:-101*smooth(u*(n===5?9:17)))+'%)'
+ const label=drawFilm(position)
+ if(cue.textContent!==label)cue.textContent=label
  seek.value=position
- $('#film output').textContent='0:'+pad(Math.floor(position))+' / 0:36'
+ seek.style.setProperty('--elapsed',(100*position/duration)+'%')
+ const elapsed=Math.floor(position)
+ const stamp='0:'+pad(elapsed)+' / 0:'+pad(duration)
+ const output=$('#film output')
+ if(output.textContent!==stamp){
+  output.textContent=stamp
+  seek.setAttribute('aria-valuetext',elapsed+' seconds of '+duration)
+ }
+ const exit=reduced||!playing?0:clamp((position-duration+.34)/.34)
+ film.style.clipPath=exit?'inset(0 0 '+(exit*exit*100)+'% 0)':'none'
 }
+function frameFilm(now){
+ if(!playing||!isMovie()||document.hidden)return
+ if(previousTime)position+=(now-previousTime)/1000
+ previousTime=now
+ if(position>=duration){finishFilm();return}
+ if(sound&&!score.paused&&score.readyState>=3&&Math.abs(score.currentTime-position)>.21)score.currentTime=position
+ compose()
+ animation=requestAnimationFrame(frameFilm)
+}
+function finishFilm(){
+ runFilm(false)
+ film.close()
+}
+document.addEventListener('visibilitychange',()=>{
+ if(isMovie()&&playing)runFilm(true)
+})
 function jumpFilm(v){
  position=Math.max(0,Math.min(duration,v))
- score.currentTime=position
+ if(position>=duration){finishFilm();return}
  previousTime=0
+ score.currentTime=position
  compose()
- if(position===duration||!playing)runFilm(false)
 }
-filmPlay.onclick=()=>{if(position===duration)jumpFilm(0);runFilm(!playing)}
-seek.oninput=()=>jumpFilm(+seek.value)
-filmSound.onclick=()=>{soundButton.click();syncScore();filmSound.textContent=sound?'Sound on':'Muted'}
+filmPlay.onclick=()=>{runFilm(!playing);compose()}
+seek.oninput=()=>jumpFilm(Number(seek.value))
 film.addEventListener('keydown',e=>{
- if(!film.classList.contains('movieMode')||e.target===seek)return
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jumpFilm(position+(e.key==='ArrowRight'?5:-5))}
+ if(!isMovie()||e.target===seek)return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault()
+  jumpFilm(position+(e.key==='ArrowRight'?2:-2))
+ }
 })
 function reel(short=false){
+ if(film.open)return
  film.classList.toggle('movieMode',!short)
  if(!short){
-  film.querySelector('.close').textContent='Close ×'
-  filmSound.textContent=sound?'Sound on':'Muted'
-  position=0;cut=-2
+  loadFilmImages()
+  film.querySelector('.close').textContent='Close film ↗'
+  film.setAttribute('aria-label','Yuwantha Rashmika — Portfolio film')
+  position=0
+  score.currentTime=0
   film.showModal()
-  runFilm(true);compose();filmPlay.focus()
+  runFilm(true)
+  sizeFilm()
+  filmPlay.focus({preventScroll:true})
   return
  }
  const scenes=['Hello<span>.</span>','YR<span>.</span>']
@@ -262,8 +267,23 @@ function reel(short=false){
  }
  intro(0)
 }
-film.onclose=()=>{runFilm(false);hideShot();$('#visual').innerHTML='';clearTimeout(timer);if(scrollY<10&&!reduced)$('h1').animate([{clipPath:'inset(100% 0 0)'},{clipPath:'inset(0)'}],{duration:720,easing:'ease-out'})}
-all('.play').forEach(b=>b.onclick=()=>reel())
+film.onclose=()=>{
+ clearTimeout(timer)
+ runFilm(false)
+ film.style.removeProperty('clip-path')
+ if(film.classList.contains('movieMode')){
+  filmCanvas.width=filmCanvas.height=1
+  return
+ }
+ if(scrollY<10&&!reduced)$('h1').animate([{clipPath:'inset(100% 0 0)'},{clipPath:'inset(0)'}],{duration:720,easing:'ease-out'})}
+all('.play').forEach(button=>{
+ button.onpointerenter=loadFilmImages
+ button.onfocus=loadFilmImages
+ button.onclick=()=>{
+  if(menuDialog.open)menuDialog.close()
+  reel()
+ }
+})
 if(!reduced&&!location.hash&&scrollY===0)reel(true)
 
 
