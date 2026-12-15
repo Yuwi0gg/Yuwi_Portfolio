@@ -44,23 +44,27 @@ all('header a').forEach(a=>a.onclick=()=>menu(false))
 onkeydown=e=>{if(e.key==='Escape')menu(false);if(e.key==='Tab')$('header').classList.remove('hide')}
 const soundButton=$('.sound')
 let ctx,master,sound=true
+const tapAudio=new Audio('tap.wav')
+tapAudio.preload='auto'
+let finger=null,lastTap=-Infinity,tapId=0
 try{sound=localStorage.getItem('yr-audio')!=='off'}catch{}
 function showSound(){
  soundButton.setAttribute('aria-pressed',String(sound))
  soundButton.innerHTML='<i>▂▅▃▆</i> Sound '+(sound?'on':'off')
  if(master)master.gain.value=sound?1:0
+ if(!sound){tapId++;tapAudio.pause()}
 }
 showSound()
 function unlockAudio(){
  if(!sound)return
  try{
-  if(!ctx){
+  if(!ctx||ctx.state==='closed'){
    ctx=new (window.AudioContext||window.webkitAudioContext)()
    master=ctx.createGain()
    master.connect(ctx.destination)
   }
   if(ctx.state!=='running')ctx.resume().catch(()=>{})
- }catch{soundButton.hidden=true}
+ }catch{master=null}
 }
 function note(hz,end,level,length,delay=0,type='sine'){
  if(!sound||!master)return
@@ -74,13 +78,27 @@ function note(hz,end,level,length,delay=0,type='sine'){
  o.connect(g).connect(master)
  o.start(t);o.stop(t+length+.01)
 }
-function clickSound(){
- unlockAudio()
+function synthClick(){
  note(1360,420,.14,.055,0,'triangle')
  note(2350,1450,.048,.031,.012)
  note(320,150,.09,.085)
 }
+// Start the media element during the gesture, before awaiting any promises.
+function clickSound(touch=false){
+ if(!sound)return
+ const id=++tapId
+ unlockAudio()
+ if(!touch&&ctx?.state==='running'&&master)return synthClick()
+ function fallback(){
+  if(id===tapId&&sound){unlockAudio();synthClick()}
+ }
+ try{
+  tapAudio.currentTime=0
+  tapAudio.play()?.catch(fallback)
+ }catch{fallback()}
+}
 function tone(n){
+ if(ctx?.state!=='running')return
  const hz=110*2**([0,7,12,15,19,24][n%6]/12)
  note(hz,hz,.055,.72)
 }
@@ -88,12 +106,35 @@ soundButton.onclick=()=>{
  sound=!sound
  showSound()
  try{localStorage.setItem('yr-audio',sound?'on':'off')}catch{}
- if(sound)clickSound()
+ if(sound)clickSound(performance.now()-lastTap<700)
 }
+const passiveCapture={passive:true,capture:true}
+document.addEventListener('touchstart',e=>{
+ const t=e.touches[0]
+ finger=e.touches.length===1?{x:t.clientX,y:t.clientY,id:t.identifier}:null
+},passiveCapture)
+function moved(t){
+ return !t||!finger||t.identifier!==finger.id||Math.hypot(t.clientX-finger.x,t.clientY-finger.y)>10
+}
+document.addEventListener('touchmove',e=>{
+ if(moved(e.touches[0]))finger=null
+},passiveCapture)
+document.addEventListener('touchcancel',()=>{finger=null},passiveCapture)
+document.addEventListener('touchend',e=>{
+ const tap=!e.touches.length&&!moved(e.changedTouches[0])
+ finger=null
+ if(!e.isTrusted)return
+ lastTap=performance.now()
+ if(!tap||soundButton.contains(e.target)){unlockAudio();return}
+ clickSound(true)
+},passiveCapture)
 document.addEventListener('click',e=>{
- if(e.isTrusted&&!soundButton.contains(e.target))clickSound()
+ if(!e.isTrusted||soundButton.contains(e.target))return
+ // Ignore the compatibility click after touchend, while keeping keyboard activation.
+ if(e.detail!==0&&performance.now()-lastTap<700)return
+ clickSound(e.pointerType==='touch')
 },true)
-document.addEventListener('pointerdown',unlockAudio,true)
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')unlockAudio()},true)
 document.addEventListener('keydown',unlockAudio,true)
 let film=$('#film'),timer
 function reel(short=false){
