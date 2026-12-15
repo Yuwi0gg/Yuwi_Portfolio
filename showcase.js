@@ -6,8 +6,8 @@ function createShowcase(){
  montage.innerHTML='<div class="wall"><div class="wallHead">Selected work <span><button id="playback">Pause Ⅱ</button></span></div><div class="panels"></div><div class="wallFoot">Select a project → <span></span></div></div>'
  projects.before(montage)
  const panels=montage.querySelector('.panels'), phase=montage.querySelector('.wallFoot span')
- const labels=[['Discord command','Completed request'],['Scan settings','Price drop alerts'],['Dealer overview','Listing automation'],['Patient dashboard','My requests'],['Landing page','Technology listings']]
- const targets=['pre','#aDrops','.nav button:nth-child(3)','.text-btn[data-nav="requests"]','[data-filter="Technology"]']
+ const labels=[['Dashboard','Request activity'],['Scan settings','Price drop alerts'],['Dealer overview','Listing automation'],['Patient dashboard','My requests'],['Landing page','Technology listings']]
+ const targets=['.activity','#aDrops','.nav button:nth-child(3)','.text-btn[data-nav="requests"]','[data-filter="Technology"]']
  // A phone renders just the active step in the page itself. Never create a
  // browsing context for a miniature screen or keep hidden scenes in memory.
  const compact=matchMedia('(max-width:900px), (pointer:coarse)').matches || navigator.maxTouchPoints>1
@@ -55,7 +55,6 @@ function createShowcase(){
    if(el&&el.offsetWidth){
     x=el.offsetWidth/2;y=el.offsetHeight/2
     for(let e=el;e&&e!==view&&e!==box;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}
-    if(i===0)y+=el.offsetHeight/2-48
     end=Math.min(max,Math.max(0,y-height*.54))
    }
    point={x,y,end}
@@ -124,7 +123,7 @@ function createShowcase(){
     let x=width*.6,y=height*.55,end=max
     if(!n&&r&&r.width){
      x=r.left+r.width/2
-     y=i===0?r.bottom-55:r.top+r.height/2
+     y=r.top+r.height/2
      end=Math.max(0,Math.min(max,y-height*.54))
     }
     points[n]={x,y,end,max}
@@ -180,7 +179,7 @@ function createShowcase(){
   io.observe(box)
   return draw
  }
- const groups=[[1,4,3],[2,3,1,4],[4,2,1]].map((ids,j)=>{
+ const groups=[[1,4,3],[2,3,0,4],[4,2,1]].map((ids,j)=>{
   const row=document.createElement('div')
   if(compact)row.style.transition='none'
   row.className='scene '+(j===1?'desktopViews':'phoneViews')

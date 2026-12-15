@@ -15,13 +15,13 @@ I’m a software developer based in Colombo, Sri Lanka. I build web applications
 
 | Project | What it does |
 | --- | --- |
-| [FrameBot](work/framebot.jpg) | Turns Discord prompts into images using Stable Diffusion and PyTorch on an RTX 2080. |
+| [FrameBot](work/framebot.jpg) | Turns Discord prompts into images using Stable Diffusion and PyTorch on a local GPU. |
 | [MotorScout LK](work/scout.jpg) | Tracks vehicle listings, stores price history in SQLite and sends matching listings to Telegram. |
 | [MotorFlow](work/automation.jpg) | Helps dealers prepare ads, export photos and track follow-ups. Dealers publish the ads manually. |
 | [MediFind LK](work/med.png) | Lets users send medicine enquiries to multiple pharmacies and review replies in one dashboard. |
 | [VentureLink](work/venture.jpg) | Connects Sri Lankan founders and investors through listings, proposals and direct messages. |
 
-Scroll through the synchronized project views, select a panel to open a walkthrough, then use the two step buttons or Zoom. These are read-only exports of the HTML interfaces, with a source excerpt and a real dashboard capture for FrameBot. The walkthroughs simulate navigation without contacting project backends. VentureLink uses its original external image URLs. For a working example, [run MediFind LK locally](https://github.com/Yuwi0gg/MedFindlk#local-demo) and [follow a sample request](https://github.com/Yuwi0gg/MedFindlk#sample-request). MotorFlow and MediFind use demo data, and VentureLink shows the website prototype. The applications run separately from this portfolio.
+Scroll through the synchronized project views, select a panel to open a walkthrough, then use the two step buttons or Zoom. These are read-only exports of the HTML interfaces, with two views of the dashboard for FrameBot. The walkthroughs simulate navigation without contacting project backends. VentureLink uses its original external image URLs. For a working example, [run MediFind LK locally](https://github.com/Yuwi0gg/MedFindlk#local-demo) and [follow a sample request](https://github.com/Yuwi0gg/MedFindlk#sample-request). MotorFlow and MediFind use demo data, and VentureLink shows the website prototype. The applications run separately from this portfolio.
 
 ## About the site
 
