@@ -8,6 +8,98 @@ function createShowcase(){
  const panels=montage.querySelector('.panels'), phase=montage.querySelector('.wallFoot span')
  const labels=[['Discord command','Completed request'],['Scan settings','Price drop alerts'],['Dealer overview','Listing automation'],['Patient dashboard','My requests'],['Landing page','Technology listings']]
  const targets=['pre','#aDrops','.nav button:nth-child(3)','.text-btn[data-nav="requests"]','[data-filter="Technology"]']
+ // A phone renders just the active step in the page itself. Never create a
+ // browsing context for a miniature screen or keep hidden scenes in memory.
+ const compact=matchMedia('(max-width:900px), (pointer:coarse)').matches || navigator.maxTouchPoints>1
+ function mobilePage(i,hit,width,height){
+  const [base,first,second]=demoViews[i]
+  let css=base
+  const html=(hit&&second||first)
+   .replace(/<style>([\s\S]*?)<\/style>/gi,(_,rules)=>{css+=rules;return ''})
+   .replace(/<\/?(?:html|head|body)\b[^>]*>/gi,'')
+   .replace(/&amp;w=\d+&amp;q=85/g,'&amp;w=480&amp;q=70')
+   .replaceAll('100vh',height+'px')
+  // Resolve the exported templates' breakpoints against the demo width.
+  css=css.replace(/@media\s*\(max-width:(\d+)px\)/g,(_,max)=>width<=+max?'@media all':'@media not all')
+   .replace(/(^|[\s{}])(:root|html|body)(?=\s*\{)/g,'$1.page')
+   .replace(/(\d+(?:\.\d+)?)v([wh])\b/g,(_,v,axis)=>v*(axis==='w'?width:height)/100+'px')
+   .replace(/position:\s*fixed/g,'position:absolute')
+  const host=document.createElement('div')
+  host.inert=true
+  host.setAttribute('aria-hidden','true')
+  host.style.cssText='position:absolute;inset:0 auto auto 0;transform-origin:0 0;pointer-events:none'
+  const root=host.attachShadow({mode:'open'})
+  root.innerHTML='<style>.page{position:relative;display:flow-root;min-height:'+height+'px;color:#111;font:16px system-ui;letter-spacing:normal;text-align:left;text-transform:none}'+css+' *{animation:none!important;transition:none!important;backdrop-filter:none!important} .mobile-nav{display:none!important}</style><div class="page">'+html+'</div>'
+  if(i===1)root.querySelector('#aDrops').checked=hit
+  if(i===4&&hit){
+   root.querySelectorAll('.filter').forEach(a=>a.classList.toggle('active',a.dataset.filter==='Technology'))
+   root.querySelectorAll('.business-card').forEach(a=>a.hidden=a.dataset.category!=='Technology')
+   root.querySelectorAll('[hidden]').forEach(a=>a.style.display='none')
+  }
+  return host
+ }
+ function phoneTour(box,i,portrait,pen){
+ 
+  let view,last,width,height,scale,point,max,t=0,active=false
+  function clear(){
+   view?.remove()
+   view=point=null
+   pen.style.opacity=0
+  }
+  function measure(){
+   if(!view)return
+   const root=view.shadowRoot
+   max=Math.max(0,root.querySelector('.page').scrollHeight-height)
+   const el=root.querySelector(targets[i])
+   let x=width*.65,y=max+height*.56,end=max
+   if(el&&el.offsetWidth){
+    x=el.offsetWidth/2;y=el.offsetHeight/2
+    for(let e=el;e&&e!==view&&e!==box;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}
+    if(i===0)y+=el.offsetHeight/2-48
+    end=Math.min(max,Math.max(0,y-height*.54))
+   }
+   point={x,y,end}
+  }
+  function paint(value=t){
+   t=value
+   if(!active)return
+   const hit=t>=.55
+   if(!view||hit!==last){
+    const w=box.clientWidth,h=box.clientHeight
+    if(!w||!h)return
+    width=portrait?414:w<260?950:i===0?1050:760
+    scale=w/width;height=Math.round(h/scale)
+    last=hit
+    view?.remove()
+    view=mobilePage(i,hit,width,height)
+    view.style.width=width+'px'
+    view.style.transform='scale('+scale+')'
+    box.insertBefore(view,pen)
+    measure()
+   }
+   const smooth=v=>{v=clamp(v);return v*v*(3-2*v)}
+   const {x,y,end}=point
+   const after=smooth((t-.61)/.36)
+   const top=hit&&demoViews[i][2]?max*after:end*smooth((t-.03)/.41)+Math.min(height*.4,max-end)*after
+   view.style.top=-Math.round(top*scale)+'px'
+   const move=smooth((t-.26)/.26)
+   pen.style.left=(68+(100*x/width-68)*move)+'%'
+   pen.style.top=(73+(100*(y-end)/height-73)*move)+'%'
+   pen.style.opacity=Math.min(smooth(t/.12),1-smooth((t-.55)/.13))
+   pen.style.setProperty('--tap',clamp(1-Math.abs(t-.55)*14))
+  }
+  paint.activate=on=>{
+   if(on===active)return
+   active=on
+   if(!on)clear()
+  }
+  new ResizeObserver(()=>{
+   if(view&&(Math.abs(box.clientWidth-width*scale)>1||Math.abs(box.clientHeight-height*scale)>1)){
+    clear();paint()
+   }
+  }).observe(box)
+  return paint
+ }
  function tour(box,i,portrait){
   const [css,first,second]=demoViews[i]
   let frames=[],points=[],width,height,previous=-1
@@ -15,6 +107,7 @@ function createShowcase(){
   pen.className='demoPointer'
   pen.innerHTML='<svg viewBox="0 0 24 26"><path d="M2 2L21 15L12 16L8 24Z" fill="white" stroke="#161323" stroke-width="1.6"/></svg>'
   box.append(pen)
+  if(compact)return phoneTour(box,i,portrait,pen)
   function size(){
    const w=box.clientWidth,h=box.clientHeight
    if(!w||!h)return
@@ -89,6 +182,7 @@ function createShowcase(){
  }
  const groups=[[1,4,3],[2,3,1,4],[4,2,1]].map((ids,j)=>{
   const row=document.createElement('div')
+  if(compact)row.style.transition='none'
   row.className='scene '+(j===1?'desktopViews':'phoneViews')
   panels.append(row)
   const draw=ids.map(i=>{
@@ -102,7 +196,10 @@ function createShowcase(){
  })
  function wall(){
   const r=montage.getBoundingClientRect()
-  if(r.bottom<0||r.top>innerHeight)return
+  if(r.bottom<0||r.top>innerHeight){
+   if(compact)groups.forEach(group=>group.draw.forEach(run=>run.activate(false)))
+   return
+  }
   const p=reduced||innerHeight<=510?1.25:clamp(-r.top/Math.max(1,r.height-montage.firstChild.offsetHeight))*2.999
   const k=Math.floor(p)
   phase.textContent=pad(k+1)+' / 03'
@@ -110,6 +207,7 @@ function createShowcase(){
    row.inert=j!==k
    row.setAttribute("aria-hidden",j!==k)
    row.classList.toggle('active',j===k)
+   if(compact)draw.forEach(run=>run.activate(j===k))
    if(j===k)draw.forEach((run,l)=>run(clamp((p-j)*.76+.055*l+(j===2?.46:0))))
   })
  }
@@ -138,6 +236,21 @@ function createShowcase(){
   start.textContent=labels[i][0];end.textContent=labels[i][1]
   start.onclick=()=>go(false);end.onclick=()=>go(true);box.onclick=()=>go(!hit)
   zoom.onclick=()=>{
+   if(compact){
+    viewer.innerHTML='<div><strong>'+work[i][0]+'</strong><button class="exit">Close ×</button></div><section style="position:relative;overflow:auto"></section>'
+    viewer.querySelector('button').onclick=()=>viewer.close()
+    viewer.showModal()
+    const reader=viewer.querySelector('section')
+    const page=mobilePage(i,hit,reader.clientWidth,Math.round(innerHeight*.75))
+    page.style.cssText='position:relative;width:100%;pointer-events:none'
+    reader.append(page)
+    if(hit&&!demoViews[i][2]){
+     const target=page.shadowRoot.querySelector(targets[i])
+     if(target)reader.scrollTop=target.getBoundingClientRect().top-reader.getBoundingClientRect().top-90
+    }
+    viewer.addEventListener('close',()=>page.remove(),{once:true})
+    return
+   }
    const frame=box.querySelectorAll('iframe')[+hit]||box.querySelector('iframe')
    if(!frame?.contentDocument?.body)return enlarge(i)
    viewer.innerHTML='<div><strong>'+work[i][0]+'</strong><button class="exit">Close ×</button></div><section class="reader"></section>'
@@ -150,6 +263,13 @@ function createShowcase(){
    viewer.querySelector('section').append(copy)
    viewer.querySelector('button').onclick=()=>viewer.close()
    viewer.showModal()
+  }
+  let shown=false
+  paint.activate=on=>{
+   if(!compact||shown===on)return
+   shown=on
+   run.activate(on)
+   if(on)run()
   }
   paint(0)
   return paint

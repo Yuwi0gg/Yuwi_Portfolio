@@ -39,7 +39,9 @@ function scrub(){
  showcase.wall()
  for(const {node,stage,info,paint} of cases){
   const r=node.getBoundingClientRect()
-  if(r.top>h||r.bottom<0)continue
+  const inRange=r.top<h+100&&r.bottom>-100
+  paint.activate(inRange)
+  if(!inRange)continue
   const distance=r.height-stage.offsetHeight
   if(!reduced&&distance>5){
    const t=clamp(-r.top/distance)
@@ -151,7 +153,10 @@ new IntersectionObserver(([entry])=>{
  draw()
 },{threshold:[0,.55]}).observe(canvas)
 document.fonts.ready.then(typeset)
-addEventListener('resize',typeset)
+// Safari's address bar resizes the viewport during a swipe.
+new ResizeObserver(()=>{
+ if(canvas.width!==Math.round(canvas.clientWidth*density)||canvas.height!==Math.round(canvas.clientHeight*density)) typeset()
+}).observe(canvas)
 addEventListener('pointermove',e=>{
  if(e.pointerType!=='mouse')return
  track.x=e.clientX;track.y=e.clientY
