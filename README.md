@@ -67,7 +67,4 @@ For manual deployment, upload the extracted folder containing `index.html` and a
 
 Before publishing, check the screenshots and résumé PDFs for details you want to keep private. Test the reel, screenshot zoom, mobile navigation and all four PDF downloads on the deployed site.
 
-## Credits
-
-The motion and visual direction were inspired by [Diego Gomes](https://diegogomes.nl/). The bundled Inter and DM Mono fonts include their licenses in `inter-LICENSE.txt` and `dm-mono-LICENSE.txt`.
 
