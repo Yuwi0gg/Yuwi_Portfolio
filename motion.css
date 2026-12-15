@@ -135,9 +135,9 @@ footer{font-size:11px}footer time{margin:auto}footer a:last-child{margin-left:0}
 .typeCard i{position:absolute;left:10%;top:23%;font:clamp(10px,1vw,15px) DM;letter-spacing:0;background:var(--a);color:#140b26;padding:4px 7px;transition:all .85s cubic-bezier(.25,.8,.3,1)}
 .typeCard i:before{content:'';position:absolute;top:-13px;left:-10px;background:inherit;width:14px;height:16px;clip-path:polygon(0 0,100% 48%,52% 57%,31% 100%)}
 .typeCard i:last-child{left:76%;top:108%}
-.typeCard:is([data-frame="1"],[data-frame="3"]) i:first-of-type{left:54%;top:18%}
-.typeCard:is([data-frame="1"],[data-frame="3"]) i:last-child{left:18%}
-.typeCard[data-frame="4"] i{background:#32244b;color:white}
+.typeCard[data-frame="1"] i:first-of-type{left:54%;top:18%}
+.typeCard[data-frame="1"] i:last-child{left:18%}
+.bright .typeCard i{background:#32244b;color:white}
 @keyframes rise{from{transform:translateY(110%)}to{transform:none}}
 .paused #idea strong{animation:none}
 @media(max-width:760px){#idea h2{font-size:12.4vw}.typeCard i:first-of-type{top:15%}}

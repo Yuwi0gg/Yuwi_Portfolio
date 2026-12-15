@@ -51,19 +51,17 @@ window.casePreview=(placeholder,i)=>{
 const panel=$('#panel')
 panel.addEventListener('close',()=>{current?.paint.activate(false);current=null})
 const cards=[
- 'Prices<br>change<b>.</b>',
- 'Still checking<br><b>every ad?</b>',
- 'MotorScout<br><b>tracks them.</b>',
- 'Price drops<b>.</b><br>Phone pings<b>.</b>',
- 'You decide<br><b>what’s next.</b>'
+ 'Where does<br>time go<b>?</b>',
+ 'Find the<br>repetition<b>.</b>',
+ 'Build a<br>shortcut<b>.</b>'
 ]
 const idea=$('#idea'),card=$('.typeCard')
 let last=-1
 function lettering(k){
  if(k===last)return
  last=k
- idea.classList.toggle('bright',k===4)
- card.firstChild.textContent=pad(k+1)+' / 05'
+ idea.classList.toggle('bright',k===cards.length-1)
+ card.firstChild.textContent=pad(k+1)+' / '+pad(cards.length)
  card.querySelector('h2').innerHTML=cards[k].split('<br>').map(line=>'<span><strong>'+line+'</strong></span>').join('')
  card.dataset.frame=k
 }
@@ -105,7 +103,7 @@ function tick(now){
   }
  }
  if(visibleNow(idea)){
-  wordTime=(wordTime+dt)%14000
+  wordTime=(wordTime+dt)%(cards.length*2800)
   lettering(reduced&&paused?2:Math.floor(wordTime/2800))
  }else wordTime=0
 }
