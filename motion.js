@@ -64,6 +64,48 @@ measure();scrub()
 const canvas=$('.signature canvas'),ctx=canvas.getContext('2d')
 let dots=[],paintId=0,visible=false,lastFrame=0,step=7
 const density=3
+const mobile=matchMedia('(pointer:coarse), (max-width:760px)')
+let touchId=null,wave=null,entered=false
+canvas.style.touchAction='pan-y pinch-zoom'
+function ripple(origin,amplitude){
+ wave={origin,start:performance.now(),amplitude}
+ if(visible&&!paintId)paintId=requestAnimationFrame(draw)
+}
+// Each column follows a delayed, damped wave. A quick tap keeps moving after release.
+function offsets(now,w,h){
+ if(!wave)return null
+ const elapsed=now-wave.start
+ if(elapsed>=1300){wave=null;return null}
+ const shifts=new Float32Array(w)
+ for(let x=0;x<w;x+=step){
+  const age=elapsed-430*Math.abs(x/w-wave.origin)
+  if(age>0&&age<870)shifts[x]=h*wave.amplitude*Math.sin(age*.022)*Math.exp(-age/225)
+ }
+ return shifts
+}
+function follow(e){
+ track.x=e.clientX;track.y=e.clientY
+ if(visible&&!paintId)paintId=requestAnimationFrame(draw)
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(reduced||e.pointerType==='mouse'||!e.isPrimary)return
+ touchId=e.pointerId
+ pointer.style.visibility='hidden'
+ const box=canvas.getBoundingClientRect()
+ ripple((e.clientX-box.left)/box.width,.115)
+ follow(e)
+})
+canvas.addEventListener('pointermove',e=>{
+ if(e.pointerId===touchId)follow(e)
+})
+function release(e){
+ if(touchId===null||(e&&e.pointerId!==touchId))return
+ touchId=null
+ track.x=track.y=-500
+ if(visible&&!paintId)paintId=requestAnimationFrame(draw)
+}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,release)
+addEventListener('blur',()=>release())
 function typeset(){
  const w=canvas.width=Math.round(canvas.clientWidth*density),h=canvas.height=Math.round(canvas.clientHeight*density)
  if(!w||!h)return
@@ -91,7 +133,8 @@ function draw(){
  const rad=Math.min(h*.72,255),size=step*.62
  const now=performance.now(),dt=Math.min(48,now-lastFrame)
  lastFrame=now
- let moving=false
+ const shifts=offsets(now,w,h)
+ let moving=!!shifts
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#eeeafc'
  for(const d of dots){
   const dx=d.x-px,dy=d.y-py,q=(dx*dx+dy*dy)/(rad*rad)
@@ -100,11 +143,23 @@ function draw(){
   const ease=1-Math.exp(-dt/(force?44:156))
   d.u+=a*ease;d.v+=b*ease
   if(Math.abs(a)+Math.abs(b)>.15)moving=true
-  ctx.fillRect(d.u,d.v,size,size)
+  ctx.fillRect(d.u,d.v+(shifts?shifts[d.x]:0),size,size)
  }
  if(visible&&moving)paintId=requestAnimationFrame(draw)
 }
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)draw()}).observe(canvas)
+new IntersectionObserver(([entry])=>{
+ visible=entry.isIntersecting
+ if(!visible){
+  wave=null;entered=false;release()
+  cancelAnimationFrame(paintId);paintId=0
+  return
+ }
+ if(!entered&&entry.intersectionRatio>=.55&&mobile.matches&&!reduced){
+  entered=true
+  if(!wave)ripple(0,.085)
+ }
+ draw()
+},{threshold:[0,.55]}).observe(canvas)
 document.fonts.ready.then(typeset)
 addEventListener('resize',typeset)
 addEventListener('pointermove',e=>{
@@ -118,5 +173,5 @@ addEventListener('pointermove',e=>{
  }
  if(visible&&!reduced&&!paintId)paintId=requestAnimationFrame(draw)
 })
-document.documentElement.addEventListener('pointerleave',()=>{pointer.style.visibility='hidden';track.x=-500;if(visible)draw()})
+document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;pointer.style.visibility='hidden';track.x=-500;if(visible)draw()})
 })()
