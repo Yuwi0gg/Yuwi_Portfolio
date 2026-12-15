@@ -138,6 +138,14 @@ document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')unlockAud
 document.addEventListener('keydown',unlockAudio,true)
 let film=$('#film'),timer
 const movie=$('.cinema'),monitor=$('.filmMonitor'),seek=$('.filmControls input'),filmPlay=$('#filmPlay'),filmSound=$('#filmSound')
+const score=$('#film audio')
+score.preload='metadata'
+score.volume=.63
+function syncScore(){
+ if(!playing||!sound||!film.open||document.hidden){score.pause();return}
+ if(Math.abs(score.currentTime-position)>.16)score.currentTime=position
+ if(score.paused)score.play().catch(()=>{})
+}
 const shots=[],duration=36
 const lines=[
  ['Turn a Discord prompt into an image.','Review the result and its settings.'],
@@ -149,6 +157,7 @@ const lines=[
 let position=0,cut=-2,previousTime=0,playing=false,animation=0
 function runFilm(on){
  playing=on
+ syncScore()
  previousTime=0
  filmPlay.textContent=on?'Ⅱ Pause':position>=duration?'↻ Replay':'▶ Play'
  cancelAnimationFrame(animation)
@@ -158,11 +167,12 @@ function frameFilm(now){
  if(!playing||!film.open)return
  if(previousTime&&!document.hidden)position=Math.min(duration,position+(now-previousTime)/1000)
  previousTime=now
+ if(sound&&!score.paused&&score.readyState>=3&&Math.abs(score.currentTime-position)>.3)score.currentTime=position
  compose()
  if(position>=duration)runFilm(false)
  else animation=requestAnimationFrame(frameFilm)
 }
-document.addEventListener('visibilitychange',()=>{previousTime=0})
+document.addEventListener('visibilitychange',()=>{previousTime=0;syncScore()})
 function hideShot(){
  if(shots[cut]){shots[cut].draw.activate(false);shots[cut].box.hidden=true}
  cut=-2
@@ -194,7 +204,7 @@ function compose(){
    $('.filmTitle').innerHTML=n<0?'Yuwantha<br><b>Rashmika</b>':'Let’s talk<b>.</b>'
    $('.filmSub').textContent=n<0?'Software development  /  Automation':'yuwanthar@gmail.com'
   }
-  if(playing&&!reduced)tone(n+1)
+
  }
  const a=reduced?1:smooth(u*6)
  const leave=n===5||reduced?0:smooth((u-.89)/.11)
@@ -219,13 +229,14 @@ function compose(){
 }
 function jumpFilm(v){
  position=Math.max(0,Math.min(duration,v))
+ score.currentTime=position
  previousTime=0
  compose()
  if(position===duration||!playing)runFilm(false)
 }
 filmPlay.onclick=()=>{if(position===duration)jumpFilm(0);runFilm(!playing)}
 seek.oninput=()=>jumpFilm(+seek.value)
-filmSound.onclick=()=>{soundButton.click();filmSound.textContent=sound?'Sound on':'Muted'}
+filmSound.onclick=()=>{soundButton.click();syncScore();filmSound.textContent=sound?'Sound on':'Muted'}
 film.addEventListener('keydown',e=>{
  if(!film.classList.contains('movieMode')||e.target===seek)return
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jumpFilm(position+(e.key==='ArrowRight'?5:-5))}

@@ -188,3 +188,10 @@ footer{font-size:11px}footer time{margin:auto}footer a:last-child{margin-left:0}
 .filmControls output{letter-spacing:0}
 }
 @media(max-height:510px){.filmBrand,#film.movieMode .close{top:1%}.filmControls{bottom:0}.filmCopy p{font-size:13px}}
+
+.mobileName{display:none}
+@media(pointer:coarse),(max-width:760px){
+ .signature canvas{display:none}
+ .signature .mobileName{display:flex;justify-content:center;align-items:center;width:100%;margin:0 auto clamp(22px,3vw,50px);padding:3vw 0;border-block:1px dashed var(--line);color:#eeeaff;-webkit-text-fill-color:#eeeaff;mix-blend-mode:normal;font:700 min(14vw,145px)/1 Inter;letter-spacing:-.068em;touch-action:pan-y pinch-zoom}
+ .mobileName span{display:block;color:#eeeaff;-webkit-text-fill-color:#eeeaff}
+}

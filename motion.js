@@ -112,6 +112,17 @@ requestAnimationFrame(tick)
 addEventListener('scroll',scrub,{passive:true})
 addEventListener('resize',scrub)
 scrub()
+const mobileName=$('.mobileName')
+function waveLetters(origin){
+ if(reduced||!mobileName.offsetWidth)return
+ Array.from(mobileName.children).forEach((letter,i)=>{
+  if(!letter.animate)return
+  letter.getAnimations().forEach(anim=>anim.cancel())
+  letter.animate([{transform:'translateY(0)'},{transform:'translateY(-16%)',offset:.25},{transform:'translateY(5%)',offset:.55},{transform:'translateY(0)'}],{duration:620,delay:Math.abs(origin-i)*46,easing:'ease-out'})
+ })
+}
+mobileName.addEventListener('pointerdown',e=>waveLetters((e.clientX-mobileName.getBoundingClientRect().left)/mobileName.offsetWidth*7))
+new IntersectionObserver(([e])=>{if(e.intersectionRatio>=.6)waveLetters(0)},{threshold:.6}).observe(mobileName)
 const canvas=$('.signature canvas'),ctx=canvas.getContext('2d')
 let dots=[],paintId=0,visible=false,lastFrame=0,step=7
 const density=3
@@ -169,6 +180,7 @@ function typeset(){
  ctx.save()
  ctx.translate((w-metrics.width*scale)/2,(h-ink*scale)/2+metrics.actualBoundingBoxAscent*scale)
  ctx.scale(scale,scale)
+ ctx.fillStyle='#eeeaff'
  ctx.fillText(name,0,0)
  ctx.restore()
  const pixels=ctx.getImageData(0,0,w,h).data
