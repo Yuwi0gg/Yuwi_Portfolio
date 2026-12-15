@@ -137,13 +137,65 @@ document.addEventListener('click',e=>{
 document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')unlockAudio()},true)
 document.addEventListener('keydown',unlockAudio,true)
 let film=$('#film'),timer
+const reelSlides=['I’m Yuwantha',...work.map(item=>item[0]),'Let’s talk<span>.</span>']
+const [backSlide,nextSlide]=all('#film .steps button')
+let slide=0,touchOrigin=null,wheelAt=-Infinity,lastStep=-Infinity,delta=0
+function renderSlide(n){
+ slide=Math.max(0,Math.min(n,reelSlides.length-1))
+ const i=slide-1
+ film.classList.toggle('feature',!!work[i])
+ $('#visual').innerHTML=work[i]?'<div class="reelShot">'+screenshot(i)+'</div><label>'+captions[i]+'</label>':''
+ $('#scene').innerHTML='<div>'+reelSlides[slide]+'</div>'
+ $('#film output').textContent=pad(slide+1)+' / '+pad(reelSlides.length)
+ $('#film .timeline').style.width=(slide+1)*100/reelSlides.length+'%'
+ backSlide.disabled=slide===0
+ nextSlide.disabled=slide===reelSlides.length-1
+ tone(slide)
+}
+backSlide.onclick=()=>renderSlide(slide-1)
+nextSlide.onclick=()=>renderSlide(slide+1)
+film.addEventListener('wheel',e=>{
+ if(!film.classList.contains('manual')||e.ctrlKey||e.metaKey)return
+ e.preventDefault()
+ const now=performance.now()
+ if(now-wheelAt>140||now-lastStep>550&&Math.abs(e.deltaY)>18&&delta===null)delta=0
+ wheelAt=now
+ if(delta===null)return
+ delta+=e.deltaY*(e.deltaMode?40:1)
+ if(Math.abs(delta)>=30){renderSlide(slide+Math.sign(delta));delta=null;lastStep=now}
+},{passive:false})
+film.addEventListener('touchstart',e=>{touchOrigin=e.touches.length===1?e.touches[0]:null},{passive:true})
+film.addEventListener('touchend',e=>{
+ if(!touchOrigin||!film.classList.contains('manual'))return
+ const dx=touchOrigin.clientX-e.changedTouches[0].clientX,dy=touchOrigin.clientY-e.changedTouches[0].clientY
+ touchOrigin=null
+ const d=Math.abs(dx)>Math.abs(dy)?dx:dy
+ if(Math.abs(d)>42)renderSlide(slide+Math.sign(d))
+})
+film.addEventListener('keydown',e=>{
+ if(!film.classList.contains('manual'))return
+ const moves={ArrowLeft:slide-1,ArrowUp:slide-1,PageUp:slide-1,ArrowRight:slide+1,ArrowDown:slide+1,PageDown:slide+1,Home:0,End:reelSlides.length-1}
+ if(Object.hasOwn(moves,e.key)){e.preventDefault();renderSlide(moves[e.key])}
+})
 function reel(short=false){
- film.querySelector('.close').textContent=short?'Skip intro ↗':'Close reel ×';const scenes=short?['Hello<span>.</span>','YR<span>.</span>']:['Hello<span>.</span>','I’m Yuwantha',...work.map(x=>x[0]),'Colombo, LK','YR<span>.</span>']
- const beat=short?470:1600
- film.style.setProperty('--length',scenes.length*beat+'ms');film.showModal()
- let i=0
- function next(){if(i===scenes.length)return film.close();tone(i);const item=!short&&work[i-2];film.classList.toggle('feature',!!item);$('#visual').innerHTML=item?'<div class="reelShot">'+screenshot(i-2)+'</div><label>'+captions[i-2]+'</label>':'';$('#scene').innerHTML='<div style="color:'+(i%2?'#c7afff':'white')+'">'+scenes[i++]+'</div>';timer=setTimeout(next,beat)}
- next()
+ film.classList.toggle('manual',!short)
+ if(!short){
+  film.querySelector('.close').textContent='Close reel ×'
+  wheelAt=-Infinity
+  film.showModal()
+  renderSlide(0)
+  return
+ }
+ const scenes=['Hello<span>.</span>','YR<span>.</span>']
+ film.style.setProperty('--length','940ms')
+ film.showModal()
+ function intro(i){
+  if(i===scenes.length)return film.close()
+  tone(i)
+  $('#scene').innerHTML='<div style="color:'+(i?'#c7afff':'white')+'">'+scenes[i]+'</div>'
+  timer=setTimeout(()=>intro(i+1),470)
+ }
+ intro(0)
 }
 film.onclose=()=>{$('#visual').innerHTML='';clearTimeout(timer);if(scrollY<10&&!reduced)$('h1').animate([{clipPath:'inset(100% 0 0)'},{clipPath:'inset(0)'}],{duration:720,easing:'ease-out'})}
 all('.play').forEach(b=>b.onclick=()=>reel())

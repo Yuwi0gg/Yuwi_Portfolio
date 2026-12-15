@@ -116,8 +116,9 @@ footer{font-size:11px}footer time{margin:auto}footer a:last-child{margin-left:0}
 }
 #home h1{font-size:15.3vw;width:max-content;white-space:nowrap;line-height:.96}
 #home small{text-align:left;margin:0 0 .15em .1em}
-.montage,#idea{height:100svh}
-.wall,#projects .stage,#idea>div{position:relative}
+.montage{height:100svh}
+#idea{height:300svh}
+.wall,#projects .stage{position:relative}
 #projects article{min-height:0}
 #panel .walkthrough{height:clamp(210px,44vw,430px);margin:20px 0}
 #playback{font:inherit;color:var(--a);padding:12px 0 12px 12px;text-transform:uppercase}
@@ -139,5 +140,19 @@ footer{font-size:11px}footer time{margin:auto}footer a:last-child{margin-left:0}
 .typeCard[data-frame="1"] i:last-child{left:18%}
 .bright .typeCard i{background:#32244b;color:white}
 @keyframes rise{from{transform:translateY(110%)}to{transform:none}}
-.paused #idea strong{animation:none}
+
 @media(max-width:760px){#idea h2{font-size:12.4vw}.typeCard i:first-of-type{top:15%}}
+
+#film.manual{touch-action:pinch-zoom;overscroll-behavior:contain;cursor:auto}
+#film.manual .timeline{animation:none;transition:width .35s}
+#film.manual #scene{font-size:min(10vw,14svh)}
+#film.manual.feature #scene{bottom:15%;font-size:min(8vw,9svh)}
+#film.manual .reelShot{inset:15% 5% 27%}
+#film.manual .reelShot img{animation:enter .48s both}
+#film .steps{display:none}
+#film.manual .steps{position:absolute;display:flex;align-items:center;justify-content:space-between;bottom:3%;left:5%;right:5%;font:12px DM;letter-spacing:.06em;text-transform:uppercase}
+.steps button{min-width:46px;min-height:44px;border:1px solid var(--line);border-radius:50%;font-size:21px}
+.steps button:disabled{opacity:.35}
+.steps output{color:var(--a)}
+@media(max-width:560px){#film.manual .steps{font-size:10px}#film.manual .steps span{max-width:95px;text-align:center}}
+@media(prefers-reduced-motion:reduce){#idea strong,#film.manual #scene div,#film.manual .reelShot img{animation:none}#idea>div:before,.typeCard i,#film.manual .timeline{transition:none}}

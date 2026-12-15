@@ -65,7 +65,7 @@ function lettering(k){
  card.querySelector('h2').innerHTML=cards[k].split('<br>').map(line=>'<span><strong>'+line+'</strong></span>').join('')
  card.dataset.frame=k
 }
-let paused=reduced,clock=0,wordTime=0,previous=0
+let paused=reduced,clock=0,previous=0
 const toggle=$('#playback')
 function status(){
  toggle.textContent=paused?'Play ▶':'Pause Ⅱ'
@@ -74,6 +74,9 @@ function status(){
 toggle.onclick=()=>{paused=!paused;status()}
 status()
 function scrub(){
+ const box=idea.getBoundingClientRect()
+ const distance=Math.max(1,box.height-idea.firstElementChild.offsetHeight)
+ lettering(Math.round(clamp(-box.top/distance)*(cards.length-1)))
  const section=sections.filter(el=>el.getBoundingClientRect().top<innerHeight*.48).pop()
  navLinks.forEach(a=>a.classList.toggle('current',a.hash==='#'+section?.id))
 }
@@ -102,10 +105,7 @@ function tick(now){
    info.style.setProperty('--played',stage.querySelector('.walkthrough').style.getPropertyValue('--time'))
   }
  }
- if(visibleNow(idea)){
-  wordTime=(wordTime+dt)%(cards.length*2800)
-  lettering(reduced&&paused?2:Math.floor(wordTime/2800))
- }else wordTime=0
+
 }
 requestAnimationFrame(tick)
 addEventListener('scroll',scrub,{passive:true})
