@@ -189,9 +189,8 @@ footer{font-size:11px}footer time{margin:auto}footer a:last-child{margin-left:0}
 }
 @media(max-height:510px){.filmBrand,#film.movieMode .close{top:1%}.filmControls{bottom:0}.filmCopy p{font-size:13px}}
 
-.mobileName{display:none}
-@media(pointer:coarse),(max-width:760px){
- .signature canvas{display:none}
- .signature .mobileName{display:block;width:min(100%,940px);height:auto;margin:0 auto clamp(22px,3vw,50px);border-block:1px dashed var(--line);fill:#efeaff;mix-blend-mode:normal;touch-action:pan-y pinch-zoom;user-select:none;-webkit-tap-highlight-color:transparent}
- .signature .mobileName path{fill:#efeaff;pointer-events:none}
-}
+.nameField{position:relative;margin:0 auto clamp(22px,3vw,50px);width:min(100%,max(61vw,580px),940px);aspect-ratio:6.6;border-block:1px dashed var(--line)}
+.signature .nameField canvas,.nameField .mobileName{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;user-select:none;-webkit-tap-highlight-color:transparent}
+.nameField .mobileName{fill:#eeeafc;pointer-events:none}
+.nameField.ready .mobileName{display:none}
+.nameField:not(.ready) canvas{opacity:0}

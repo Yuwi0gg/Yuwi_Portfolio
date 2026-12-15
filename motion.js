@@ -112,44 +112,17 @@ requestAnimationFrame(tick)
 addEventListener('scroll',scrub,{passive:true})
 addEventListener('resize',scrub)
 scrub()
-const mobileName=$('.mobileName')
-const strips=Array.from(mobileName.children,path=>({path,x:Number(path.dataset.x)/190}))
-let wobbleId=0,wobbleStart=0,origin=0,amplitude=0,inView=false,idleTimer=0
-function wobble(now){
- const elapsed=now-wobbleStart
- for(const {path,x} of strips){
-  const age=elapsed-480*Math.abs(x-origin)
-  const y=age>0&&age<1000?amplitude*Math.sin(age*.019)*Math.exp(-age/310)*Math.min(1,(1000-age)/130):0
-  path.setAttribute('transform','translate(0 '+y.toFixed(3)+')')
- }
- if(inView&&elapsed<1500)wobbleId=requestAnimationFrame(wobble)
-}
-function sendWave(x,strength){
- if(reduced||!inView)return
- cancelAnimationFrame(wobbleId)
- clearTimeout(idleTimer)
- origin=x;amplitude=strength;wobbleStart=performance.now()
- wobbleId=requestAnimationFrame(wobble)
- idleTimer=setTimeout(()=>sendWave(origin<.5?1:0,2.2),4600)
-}
-mobileName.addEventListener('pointerdown',e=>{
- const rect=mobileName.getBoundingClientRect()
- sendWave(clamp((e.clientX-rect.left)/rect.width),5.8)
-},{passive:true})
-new IntersectionObserver(([entry])=>{
- inView=entry.isIntersecting&&entry.intersectionRatio>=.45
- if(inView)sendWave(0,4.5)
- else{
-  cancelAnimationFrame(wobbleId)
-  clearTimeout(idleTimer)
-  strips.forEach(({path})=>path.removeAttribute('transform'))
- }
-},{threshold:[0,.45]}).observe(mobileName)
 const canvas=$('.signature canvas'),ctx=canvas.getContext('2d')
 let dots=[],paintId=0,visible=false,lastFrame=0,step=7
 const density=3
 const mobile=matchMedia('(pointer:coarse), (max-width:760px)')
-let touchId=null,wave=null,entered=false
+let touchId=null,wave=null,entered=false,ball=null
+const field=canvas.parentElement
+function moveBall(e){
+ const r=canvas.getBoundingClientRect()
+ ball={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height,start:ball?.start??performance.now(),release:Infinity}
+ follow(e)
+}
 canvas.style.touchAction='pan-y pinch-zoom'
 function ripple(origin,amplitude){
  wave={origin,start:performance.now(),amplitude}
@@ -160,10 +133,10 @@ function offsets(now,w,h){
  if(!wave)return null
  const elapsed=now-wave.start
  if(elapsed>=1300){wave=null;return null}
- const shifts=new Float32Array(w)
+ const shifts=new Float32Array(w+1)
  for(let x=0;x<w;x+=step){
   const age=elapsed-430*Math.abs(x/w-wave.origin)
-  if(age>0&&age<870)shifts[x]=h*wave.amplitude*Math.sin(age*.022)*Math.exp(-age/225)
+  if(age>0&&age<870)shifts[Math.round(x)]=h*wave.amplitude*Math.sin(age*.022)*Math.exp(-age/225)
  }
  return shifts
 }
@@ -174,16 +147,19 @@ function follow(e){
 canvas.addEventListener('pointerdown',e=>{
  if(reduced||e.pointerType==='mouse'||!e.isPrimary)return
  touchId=e.pointerId
+ canvas.setPointerCapture?.(touchId)
+ ball=null
  pointer.style.visibility='hidden'
  const box=canvas.getBoundingClientRect()
- ripple((e.clientX-box.left)/box.width,.115)
- follow(e)
+ ripple((e.clientX-box.left)/box.width,.065)
+ moveBall(e)
 })
 canvas.addEventListener('pointermove',e=>{
- if(e.pointerId===touchId)follow(e)
+ if(e.pointerId===touchId)moveBall(e)
 })
 function release(e){
  if(touchId===null||(e&&e.pointerId!==touchId))return
+ if(ball)ball.release=Math.max(performance.now(),ball.start+190)
  touchId=null
  track.x=track.y=-500
  if(visible&&!paintId)paintId=requestAnimationFrame(draw)
@@ -193,49 +169,85 @@ addEventListener('blur',()=>release())
 function typeset(){
  const w=canvas.width=Math.round(canvas.clientWidth*density),h=canvas.height=Math.round(canvas.clientHeight*density)
  if(!w||!h)return
- ctx.font='700 '+h+'px Inter'
- ctx.letterSpacing=(-h*.04)+'px'
+ const mask=document.createElement('canvas')
+ mask.width=w;mask.height=h
+ const inkCtx=mask.getContext('2d',{willReadFrequently:true})
+ inkCtx.font='700 '+h+'px Inter'
+ inkCtx.letterSpacing=(-h*.04)+'px'
  const name=canvas.getAttribute('aria-label').toUpperCase()
- const metrics=ctx.measureText(name)
+ const metrics=inkCtx.measureText(name)
  const ink=metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent
  const scale=Math.min(w*.94/metrics.width,h*.81/ink)
- ctx.save()
- ctx.translate((w-metrics.width*scale)/2,(h-ink*scale)/2+metrics.actualBoundingBoxAscent*scale)
- ctx.scale(scale,scale)
- ctx.fillStyle='#eeeaff'
- ctx.fillText(name,0,0)
- ctx.restore()
- const pixels=ctx.getImageData(0,0,w,h).data
+ inkCtx.save()
+ inkCtx.translate((w-metrics.width*scale)/2,(h-ink*scale)/2+metrics.actualBoundingBoxAscent*scale)
+ inkCtx.scale(scale,scale)
+ inkCtx.fillStyle='#eeeaff'
+ inkCtx.fillText(name,0,0)
+ inkCtx.restore()
+ let pixels
+ try{pixels=inkCtx.getImageData(0,0,w,h).data}catch{}
  step=w<1350?4:w<1950?5:7
  dots=[]
- for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step)if(pixels[(y*w+x)*4+3]>100)dots.push({x,y,u:x,v:y})
+ if(pixels)for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step)if(pixels[(y*w+x)*4+3]>100)dots.push({x,y,u:x,v:y})
+ if(dots.length<100||dots.length>w*h/(step*step)*.62){
+  dots=[]
+  step=w/190
+  field.querySelectorAll('path').forEach(path=>{
+   for(const m of path.getAttribute('d').matchAll(/M(\d+) (\d+)/g)){
+    const x=Number(m[1])*step,y=(Number(m[2])-3)*step
+    dots.push({x,y,u:x,v:y})
+   }
+  })
+ }
  draw()
+ field.classList.toggle('ready',dots.length>0)
 }
 function draw(){
  cancelAnimationFrame(paintId);paintId=0
  const r=canvas.getBoundingClientRect(),w=canvas.width,h=canvas.height
- const px=(track.x-r.left)*density,py=(track.y-r.top)*density
- const rad=Math.min(h*.72,255),size=step*.62
+ let px=(track.x-r.left)*density,py=(track.y-r.top)*density
+ const rad=Math.min(h*.72,255),size=step*(mobile.matches ? .71 : .62)
  const now=performance.now(),dt=Math.min(48,now-lastFrame)
  lastFrame=now
  const shifts=offsets(now,w,h)
- let moving=!!shifts
+ let strength=0
+ if(ball){
+  const age=now-ball.start
+  const fade=clamp((now-ball.release)/360)
+  strength=(1-Math.exp(-age/42))*(1-fade)**2
+  if(fade>=1)ball=null
+  else{px=w*ball.x;py=h*ball.y}
+ }
+ let moving=!!shifts||!!ball
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#eeeafc'
  for(const d of dots){
   const dx=d.x-px,dy=d.y-py,q=(dx*dx+dy*dy)/(rad*rad)
-  const force=reduced||q>=1?0:(1-q)**3
+  const force=reduced||q>=1?0:(1-q)**3*(ball?strength*1.65:1)
   const a=d.x+(dx*.85-dy*.6)*force-d.u,b=d.y+(dy*.82+dx*.6)*force-d.v
   const ease=1-Math.exp(-dt/(force?44:156))
   d.u+=a*ease;d.v+=b*ease
   if(Math.abs(a)+Math.abs(b)>.15)moving=true
-  ctx.fillRect(d.u,d.v+(shifts?shifts[d.x]:0),size,size)
+  ctx.fillRect(d.u,d.v+(shifts?shifts[Math.round(d.x)]:0),size,size)
+ }
+ if(ball&&strength>.001){
+  const radius=Math.min(h*.39,68)*Math.sqrt(strength)
+  const glow=ctx.createRadialGradient(px-radius*.32,py-radius*.36,0,px,py,radius)
+  glow.addColorStop(0,'#ffffffed')
+  glow.addColorStop(.26,'#d9caffbd')
+  glow.addColorStop(.76,'#9465ff73')
+  glow.addColorStop(1,'#cbb7ffcf')
+  ctx.save()
+  ctx.globalAlpha=strength
+  ctx.fillStyle=glow
+  ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill()
+  ctx.restore()
  }
  if(visible&&moving)paintId=requestAnimationFrame(draw)
 }
 new IntersectionObserver(([entry])=>{
  visible=entry.isIntersecting
  if(!visible){
-  wave=null;entered=false;release()
+  wave=null;entered=false;release();ball=null
   cancelAnimationFrame(paintId);paintId=0
   return
  }
