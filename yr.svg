@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3328 3328">
+  <title>YR.</title>
+  <rect width="3328" height="3328" rx="560" fill="#271c3e"/>
+  <!-- Inter Bold outlines, fitted to the tab icon grid. -->
+  <g transform="translate(120 2440) scale(1 -1.05)" fill="#fff">
+    <path d="M601 0V560L49 1490H406L658 1026Q697 956 727 887Q757 818 789 722H722Q753 819 782 888Q811 957 848 1026L1092 1490H1448L905 560V0Z"/>
+    <path transform="translate(1323)" d="M135 0V1490H716Q886 1490 1005 1430Q1124 1370 1186.5 1261Q1249 1152 1249 1005Q1249 858 1185.5 751.5Q1122 645 1001.5 588.5Q881 532 709 532H315V779H660Q754 779 814 804.5Q874 830 904 880.5Q934 931 934 1005Q934 1081 904 1132.5Q874 1184 813.5 1211Q753 1238 659 1238H440V0ZM964 0 601 678H932L1302 0Z"/>
+    <circle cx="2900" cy="153" r="183"/>
+  </g>
+</svg>
