@@ -29,9 +29,9 @@ function createShowcase(){
  const projects=$('#projects')
  const montage=document.createElement('div')
  montage.className='montage'
- montage.innerHTML='<div class="wall" role="region" aria-label="Project filmstrip"><div class="wallHead">Selected work <span><button id="playback">Pause Ⅱ</button></span></div><div class="panels"></div><div class="wallFoot"><span></span><div class="rollNav"><button aria-label="Previous project">←</button><button aria-label="Next project">→</button></div></div></div>'
+ montage.innerHTML='<div class="wall" role="region" aria-label="Project carousel"><div class="wallHead"><div class="projectNow"><strong></strong><small></small></div><div class="rollCount"></div></div><div class="panels"></div><div class="wallFoot"><strong>'+work.length+' works</strong><div class="rollNav"><button aria-label="Previous project">←</button><button id="playback">Pause Ⅱ</button><button aria-label="Next project">→</button></div></div></div>'
  projects.before(montage)
- const panels=montage.querySelector('.panels'), phase=montage.querySelector('.wallFoot span')
+ const panels=montage.querySelector('.panels'), phase=montage.querySelector('.rollCount')
  const labels=[['Explore Japan','Itinerary'],['Project scope','Estimate'],['Dashboard','Request activity'],['Scan settings','Price drop alerts'],['Dealer overview','Listing automation'],['Patient dashboard','My requests'],['Landing page','Technology listings']]
  const targets=['.action','.action','.activity','#aDrops','.nav button:nth-child(3)','.text-btn[data-nav="requests"]','[data-filter="Technology"]']
  // A phone renders just the active step in the page itself. Never create a
@@ -212,17 +212,30 @@ function createShowcase(){
   link.href='#'+key
   link.className='rollFrame'
   link.draggable=false
-  link.innerHTML='<span class="demoWindow filmView"></span><span class="frameTitle"><em>'+pad(i+1)+'</em>'+name+'<b aria-hidden="true">→</b></span>'
+  link.setAttribute('aria-label','View '+name)
+  link.innerHTML='<span class="demoWindow filmView"></span>'
   panels.append(link)
   const draw=tour(link.firstChild,i,false)
   return {link,draw}
  })
- const [prev,next]=montage.querySelectorAll('.rollNav button')
+ const [prev,,next]=montage.querySelectorAll('.rollNav button')
  const wrap=x=>((x%count)+count)%count
- let position=0,step=1,limit=1.6,selected=-1,drag=null,goal=null,rest=0,hidden=false
+ let position=-.38,step=1,radius=1,limit=2.6,selected=-1,drag=null,goal=null,rest=0,hidden=false
+ // Position each tangent plane on the same cylinder. The camera looks
+ // across its upper edge so the lower edges arc away from the viewer.
+ let pitch
+ const title=montage.querySelector('.projectNow strong')
+ const category=montage.querySelector('.projectNow small')
  function measureRoll(){
-  step=frames[0].link.offsetWidth+parseFloat(getComputedStyle(panels).columnGap)
-  limit=(panels.clientWidth+frames[0].link.offsetWidth)/(2*step)+.04
+  const w=panels.clientWidth
+  if(!w)return
+  pitch=(w<620 ? 40 : w<940 ? 33 : 28)*Math.PI/180
+  const width=w*(w<620 ? .56 : w<940 ? .44 : .346)
+  step=width+Math.max(9,w*.014)
+  radius=step/(2*Math.tan(pitch/2))
+  panels.style.setProperty('--frame',width+'px')
+  panels.style.perspective=radius*(w<620 ? 1.95 : 2.5)+'px'
+  limit=w<620 ? 1.67 : w<940 ? 2.15 : 2.55
  }
  new ResizeObserver(measureRoll).observe(panels)
  measureRoll()
@@ -289,6 +302,8 @@ function createShowcase(){
   const center=wrap(Math.round(position))
   if(selected!==center){
    selected=center
+   title.textContent=work[center][0]
+   category.textContent=work[center][1]
    phase.textContent=pad(center+1)+' / '+pad(count)
   }
   frames.forEach(({link,draw},i)=>{
@@ -300,9 +315,12 @@ function createShowcase(){
    if(!visible)return
    const order=i===center?0:-1
    if(link.tabIndex!==order)link.tabIndex=order
-   link.style.transform='translate3d(calc(-50% + '+(offset*step).toFixed(2)+'px),0,0)'
-   link.style.opacity=1-.43*clamp(distance-.15)
-   draw(clamp(.5-offset*.87))
+   const angle=offset*pitch
+   const x=radius*Math.sin(angle),z=radius*(Math.cos(angle)-1)
+   link.style.transform='translate3d(calc(-50% + '+x+'px),0,'+z+'px) rotateY('+angle+'rad)'
+   link.style.opacity=1-.4*clamp(distance/2.1)**2
+   link.style.zIndex=String(Math.round(100-distance*30))
+   draw(clamp(.5-offset*.69))
   })
  }
  function install(media,i){

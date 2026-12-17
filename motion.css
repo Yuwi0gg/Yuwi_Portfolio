@@ -262,33 +262,34 @@ header .play{min-height:44px}
 .nameField.ready .mobileName{display:none}
 .nameField:not(.ready) canvas{opacity:0}
 
-/* Continuous project filmstrip */
-.montage{display:block;height:auto;overflow:clip;background:radial-gradient(ellipse at center,#21172f,#0e0b14 75%)}
-.wall{height:auto;min-height:82svh;padding:10svh 0;gap:15px;grid-template-columns:minmax(0,1fr)}
-.wallHead,.wallFoot{width:calc(100% - 2 * var(--pad));align-items:center;min-height:44px}
-.wallHead{color:#ece8f6}
-.wallFoot span{font:13px DM;color:var(--a)}
-.panels{--frame:min(49vw,94svh);--rail:24px;width:100%;height:calc(var(--frame) * .61 + 52px + 2 * var(--rail));column-gap:16px;overflow:clip;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;background:#09080e;border-block:1px solid var(--line)}
-.panels:after,.panels:before{content:'';position:absolute;left:0;right:0;height:7px;top:8px;background:repeating-linear-gradient(90deg,#a598c552 0 12px,transparent 12px 23px);pointer-events:none}
-.panels:after{top:auto;bottom:8px}
-.rollFrame{position:absolute;left:50%;top:var(--rail);bottom:var(--rail);width:var(--frame);display:grid;grid-template-rows:minmax(0,1fr) 52px;overflow:hidden;border:1px solid #ffffff32;border-radius:4px;background:#15131d;will-change:transform}
+/* Cylindrical work gallery */
+.montage{display:block;height:auto;overflow:clip;background:#030304;color:#faf9fc}
+.wall{height:auto;min-height:90svh;padding:12svh 0 10svh;gap:clamp(42px,8svh,110px);grid-template-columns:minmax(0,1fr)}
+.wallHead,.wallFoot{width:calc(100% - 2 * var(--pad));min-height:48px;align-items:center}
+.wallHead{align-items:flex-start}
+.projectNow strong{display:block;font:700 clamp(17px,1.6vw,32px)/1.1 Inter;letter-spacing:-.05em;text-transform:none}
+.projectNow small{display:block;margin:8px 0 0;font:clamp(10px,.85vw,15px)/1.2 DM;letter-spacing:.04em;color:#bbb9c3;text-align:left}
+.rollCount{font:700 clamp(24px,3.4vw,72px)/1 Inter;letter-spacing:-.075em;font-variant-numeric:tabular-nums}
+.wallFoot strong{font:700 clamp(38px,5.4vw,115px)/1 Inter;letter-spacing:-.085em;text-transform:none}
+.panels{--frame:34.6vw;width:100%;height:calc(var(--frame)*.69);perspective-origin:50% 3%;position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.rollFrame{position:absolute;left:50%;top:0;width:var(--frame);height:100%;display:block;overflow:hidden;border-radius:calc(var(--frame)*.062);background:#101015;will-change:transform;backface-visibility:hidden;isolation:isolate}
 .rollFrame[hidden]{display:none}
-.rollFrame:is(:hover,:focus-visible){border-color:var(--a);opacity:1!important}
-.rollFrame .frameTitle{display:flex;align-items:center;padding:0 18px;gap:14px;color:#f6f4fc;font:700 clamp(14px,1.35vw,22px) Inter;letter-spacing:-.035em;text-transform:none}
-.frameTitle em,.frameTitle b{font:13px DM;color:var(--a);letter-spacing:.04em}
-.frameTitle b{margin-left:auto;font-size:22px}
-.rollNav{display:flex;gap:8px}
-.rollNav button{width:48px;height:44px;border:1px solid #ffffff4d;border-radius:3px;font:20px DM}
-.rollNav button:hover{background:var(--fg);color:#110920}
-@media(max-width:900px){
- .panels{--frame:68vw;column-gap:12px}
- .wall{min-height:0;padding-block:8svh}
+.rollFrame .demoWindow{border-radius:inherit;pointer-events:none}
+.rollFrame:is(:hover,:focus-visible){outline:2px solid #fff;outline-offset:3px;opacity:1!important}
+.rollNav{display:flex;align-items:center;gap:8px}
+.rollNav button,.rollNav #playback{border:1px solid #ffffff4d;border-radius:100px;min-width:44px;height:44px;padding:0;color:inherit;font:18px DM}
+.rollNav #playback{font:12px DM;padding:0 16px}
+.rollNav button:hover,.rollNav #playback:hover{background:white;color:#080808}
+@media(max-width:940px){
+ .wall{min-height:0;padding-block:9svh}
+ .panels{--frame:44vw}
 }
 @media(max-width:620px){
- .panels{--frame:78vw;--rail:18px;height:calc(57vw + 82px);column-gap:10px}
- .panels:after,.panels:before{height:5px;background-size:auto;top:6px}
- .panels:after{top:auto;bottom:6px}
- .rollFrame{grid-template-rows:minmax(0,1fr) 44px}
- .rollFrame .frameTitle{padding:0 12px;gap:10px}
- .wall{gap:7px}
+ .wall{gap:48px;padding-block:70px}
+ .rollNav{gap:4px}
+ .rollNav #playback{padding:0 9px;font-size:10px}
+ .wallFoot strong{font-size:min(9vw,44px)}
+ .panels{--frame:56vw}
+ .projectNow{max-width:63vw}
+ .wallHead{min-height:64px}
 }
