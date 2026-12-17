@@ -66,7 +66,7 @@ function lettering(k){
  card.querySelector('h2').innerHTML=cards[k].split('<br>').map(line=>'<span><strong>'+line+'</strong></span>').join('')
  card.dataset.frame=k
 }
-let paused=reduced,clock=0,previous=0
+let paused=reduced,previous=0
 const toggle=$('#playback')
 function status(){
  toggle.textContent=paused?'Play ▶':'Pause Ⅱ'
@@ -85,19 +85,18 @@ function visibleNow(el){
  const r=el.getBoundingClientRect()
  return r.top<innerHeight&&r.bottom>0
 }
-const montage=$('.montage')
 function tick(now){
  requestAnimationFrame(tick)
  if(now-previous<32)return
- const dt=paused?0:Math.min(80,now-previous)
+ const elapsed=Math.min(120,now-previous)
+ const dt=paused?0:elapsed
  previous=now
  if(viewer.open||$('#film')?.open)return
  if(panel.open){
   if(current&&visibleNow(current.host))current.paint.tick(dt)
   return
  }
- if(visibleNow(montage)&&!montage.contains(document.activeElement?.closest('a')))clock=(clock+dt)%24000
- showcase.wall(clock/8000)
+ showcase.wall(dt,elapsed)
  for(const {stage,info,paint} of cases){
   const on=visibleNow(stage)
   paint.activate(on)

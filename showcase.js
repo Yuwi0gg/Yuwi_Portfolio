@@ -29,7 +29,7 @@ function createShowcase(){
  const projects=$('#projects')
  const montage=document.createElement('div')
  montage.className='montage'
- montage.innerHTML='<div class="wall"><div class="wallHead">Selected work <span><button id="playback">Pause Ⅱ</button></span></div><div class="panels"></div><div class="wallFoot">Select a project → <span></span></div></div>'
+ montage.innerHTML='<div class="wall" role="region" aria-label="Project filmstrip"><div class="wallHead">Selected work <span><button id="playback">Pause Ⅱ</button></span></div><div class="panels"></div><div class="wallFoot"><span></span><div class="rollNav"><button aria-label="Previous project">←</button><button aria-label="Next project">→</button></div></div></div>'
  projects.before(montage)
  const panels=montage.querySelector('.panels'), phase=montage.querySelector('.wallFoot span')
  const labels=[['Explore Japan','Itinerary'],['Project scope','Estimate'],['Dashboard','Request activity'],['Scan settings','Price drop alerts'],['Dealer overview','Listing automation'],['Patient dashboard','My requests'],['Landing page','Technology listings']]
@@ -205,40 +205,106 @@ function createShowcase(){
   io.observe(box)
   return draw
  }
- const groups=[[0,1,5],[4,5,2,6],[6,4,3]].map((ids,j)=>{
-  const row=document.createElement('div')
-  if(compact)row.style.transition='none'
-  row.className='scene '+(j===1?'desktopViews':'phoneViews')
-  panels.append(row)
-  const draw=ids.map(i=>{
-   const a=document.createElement('a')
-   a.href='#'+work[i][5]
-   a.innerHTML='<span class="demoWindow"></span><span>'+pad(i+1)+' / '+work[i][0]+' →</span>'
-   row.append(a)
-   return tour(a.firstChild,i,j!==1)
-  })
-  return {row,draw}
+ // One node per project. Wrap each frame off screen so the loop has no seam.
+ const count=work.length
+ const frames=work.map(([name,,,,,key],i)=>{
+  const link=document.createElement('a')
+  link.href='#'+key
+  link.className='rollFrame'
+  link.draggable=false
+  link.innerHTML='<span class="demoWindow filmView"></span><span class="frameTitle"><em>'+pad(i+1)+'</em>'+name+'<b aria-hidden="true">→</b></span>'
+  panels.append(link)
+  const draw=tour(link.firstChild,i,false)
+  return {link,draw}
  })
- function wall(p){
-  const r=montage.getBoundingClientRect()
+ const [prev,next]=montage.querySelectorAll('.rollNav button')
+ const wrap=x=>((x%count)+count)%count
+ let position=0,step=1,limit=1.6,selected=-1,drag=null,goal=null,rest=0,hidden=false
+ function measureRoll(){
+  step=frames[0].link.offsetWidth+parseFloat(getComputedStyle(panels).columnGap)
+  limit=(panels.clientWidth+frames[0].link.offsetWidth)/(2*step)+.04
+ }
+ new ResizeObserver(measureRoll).observe(panels)
+ measureRoll()
+ function move(dir){
+  const target=Math.round(goal??position)+dir
+  if(reduced){position=wrap(target);goal=null}
+  else goal=target
+  rest=2400
+ }
+ prev.onclick=()=>move(-1)
+ next.onclick=()=>move(1)
+ montage.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+  e.preventDefault()
+  const dir=e.key==='ArrowLeft'?-1:1
+  if(panels.contains(e.target))(dir<0?prev:next).focus({preventScroll:true})
+  move(dir)
+ })
+ let suppress=false
+ panels.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return
+  suppress=false
+  goal=null
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:position}
+ })
+ panels.addEventListener('pointermove',e=>{
+  if(drag?.id!==e.pointerId)return
+  const dx=e.clientX-drag.x
+  if(!suppress){
+   if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(e.clientY-drag.y))return
+   suppress=true
+   panels.setPointerCapture(e.pointerId)
+  }
+  position=drag.start-dx/step
+ })
+ function finish(e){
+  if(drag?.id!==e.pointerId)return
+  if(suppress){
+   const distance=position-drag.start
+   const jump=Math.abs(distance)>.12?Math.sign(distance)*Math.max(1,Math.round(Math.abs(distance))):0
+   goal=Math.round(drag.start)+jump
+   if(reduced){position=wrap(goal);goal=null}
+   rest=2500
+  }
+  drag=null
+ }
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,finish)
+ panels.addEventListener('click',e=>{if(suppress&&e.detail){e.preventDefault();suppress=false}},true)
+ function wall(dt,elapsed){
+  const r=panels.getBoundingClientRect()
   if(r.bottom<0||r.top>innerHeight){
-   if(compact)groups.forEach(group=>group.draw.forEach(run=>run.activate(false)))
+   if(!hidden)frames.forEach(f=>f.draw.activate(false))
+   hidden=true
    return
   }
-  const k=Math.floor(p)
-  if(phase.dataset.scene!==String(k))phase.textContent=pad(k+1)+' / 03'
-  groups.forEach(({row,draw},j)=>{
-   if(phase.dataset.scene!==String(k)){
-   row.inert=j!==k
-   row.setAttribute("aria-hidden",j!==k)
-   row.classList.toggle('active',j===k)
-   }
-   if(compact)draw.forEach(run=>run.activate(j===k))
-   if(j===k)draw.forEach((run,l)=>run(clamp((p-j)*1.14-.035*l)))
+  hidden=false
+  if(!drag){
+   if(goal!==null){
+    position+=(goal-position)*(1-Math.exp(-elapsed/105))
+    if(Math.abs(goal-position)<.002){position=wrap(goal);goal=null}
+   }else if(rest>0)rest-=elapsed
+   else if(!panels.querySelector('a:focus-visible'))position=wrap(position+dt/7100)
+  }
+  const center=wrap(Math.round(position))
+  if(selected!==center){
+   selected=center
+   phase.textContent=pad(center+1)+' / '+pad(count)
+  }
+  frames.forEach(({link,draw},i)=>{
+   const offset=wrap(i-position+count/2)-count/2
+   const distance=Math.abs(offset)
+   const visible=distance<limit
+   draw.activate(visible)
+   if(link.hidden===visible)link.hidden=!visible
+   if(!visible)return
+   const order=i===center?0:-1
+   if(link.tabIndex!==order)link.tabIndex=order
+   link.style.transform='translate3d(calc(-50% + '+(offset*step).toFixed(2)+'px),0,0)'
+   link.style.opacity=1-.43*clamp(distance-.15)
+   draw(clamp(.5-offset*.87))
   })
-  phase.dataset.scene=String(k)
  }
- 
  function install(media,i){
   const host=document.createElement('div')
   host.className='walkthrough'
