@@ -14,9 +14,11 @@ function portfolioFilm(canvas, images, reduced = false) {
     [3.5,  'Portrait',  portrait],
     [5.5,  'Routine',   repeat],
     [7,    'Automation',automate],
-    [8,    'Work',      work],
-    [14,   'Time',      time],
-    [16,   'Signature', signature]
+    [8,    'RoamAtlas',  website],
+    [13,   'QuoteKit Studio', website],
+    [18,   'Work',      work],
+    [24,   'Time',      time],
+    [26,   'Signature', signature]
   ]
   const projects = [
     ['FRAMEBOT',  'Discord  /  Local AI',    'frame', .15, .97],
@@ -250,6 +252,21 @@ function portfolioFilm(canvas, images, reduced = false) {
       label(name.toUpperCase(),X,y+.059*s,small*1.12,ink)
     })
   }
+  function website(t) {
+    grid()
+    const first=now<13,key=first?'roamatlas':'quotekit'
+    const title=first?'ROAMATLAS':'QUOTEKIT STUDIO'
+    const clip=images[key]
+    const source=clip?.readyState>=2?clip:images[key+'Still']
+    const width=Math.min(w*.92,h*1.02),height=width/1.6
+    const x=mid-width/2,y=h*.52-height/2
+    const em=fit(title+'.',width,s*.079)
+    type(title+'.',mid,y-em*.88,em,paper,{rise:reduced?1:t*6,stop:accent})
+    if(source?.videoWidth||source?.naturalWidth)ctx.drawImage(source,x,y,width,height)
+    box(x,y,width,height,'#e4d8ff6e',.0015*s)
+    rect(x,y+height,width*clamp(t/5),.004*s,accent)
+    label(first?'EXPLORE DESTINATIONS':'CLEANING ESTIMATE',mid,y+height+.047*s,small,accent)
+  }
   function work(t) {
     const n=Math.min(3,Math.floor(t/1.5))
     const [title,desc,key,start,end]=projects[n]
@@ -340,12 +357,12 @@ function portfolioFilm(canvas, images, reduced = false) {
   function draw(seconds,exportFrame=false) {
     w=canvas.width;h=canvas.height;mid=w/2;s=Math.min(w,h);tall=w/h<1.08
     small=Math.max(w*.009,s*.022)
-    now=Math.min(18,Math.max(0,seconds))
+    now=Math.min(28,Math.max(0,seconds))
     let i=cuts.length-1
     while(now<cuts[i][0]&&i>0)i--
     const [start,title,scene]=cuts[i]
     const t=now-start
-    const next=cuts[i+1]?.[0]??18
+    const next=cuts[i+1]?.[0]??28
     ctx.save()
     scene(reduced&&scene!==work?(next-start)*.73:t)
     if(!reduced && i>0 && t<.13) {
@@ -356,16 +373,16 @@ function portfolioFilm(canvas, images, reduced = false) {
     if(exportFrame) {
       const color=(i===0&&t>=.25)||scene===automate?ink:paper
       label('YR   /   2026',w*.055,h*.07,small,color,'left')
-      label(pad(i+1)+' / 08   '+title.toUpperCase(),w*.945,h*.07,small,color,'right')
+      label(pad(i+1)+' / 10   '+title.toUpperCase(),w*.945,h*.07,small,color,'right')
       const footer=tall&&(scene===identity||scene===time)?ink:color
       label('00:'+pad(Math.floor(now))+':'+pad(Math.floor(now*30)%30),w*.055,h*.908,small,footer,'left')
       label('COLOMBO, LK',w*.945,h*.908,small,footer,'right')
       rect(w*.055,h*.935,w*.89,Math.max(1,.002*s),color+'44')
-      rect(w*.055,h*.935,w*.89*now/18,Math.max(2,.003*s),'#a17bff')
-      if(now>17.7) {ctx.globalAlpha=smooth((now-17.7)/.3);rect(0,0,w,h,ink)}
+      rect(w*.055,h*.935,w*.89*now/28,Math.max(2,.003*s),'#a17bff')
+      if(now>27.7) {ctx.globalAlpha=smooth((now-27.7)/.3);rect(0,0,w,h,ink)}
     }
     ctx.restore()
-    return pad(i+1)+' / 08  —  '+title
+    return pad(i+1)+' / 10  —  '+title
   }
   draw.clearMetrics=()=>fonts.clear()
   return draw

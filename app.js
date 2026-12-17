@@ -1,13 +1,13 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],pad=n=>String(n).padStart(2,'0'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const work=[
-['RoamAtlas','Travel planner / Web app','I built RoamAtlas to turn a list of saved places into a day-by-day trip across multiple cities.','I wanted to see how a trip fits together before booking it. RoamAtlas brings 100 country guides, saved stops and a route map into one workspace. Travelers can plan up to 14 days, print an itinerary and review it offline. The preview follows a seven-day trip from Osaka to Tokyo.','','roamatlas','','Python · JavaScript · SQLite','https://roamatlas.vercel.app/'],
-['QuoteKit Studio','Pricing tools / Web app','I turned spreadsheet formulas into six interactive calculators so customers can see how their choices affect a quote.','A spreadsheet can calculate a price, but customers still have to ask for a new estimate every time the scope changes. I built six demos that show the inputs and the result together. This example breaks a sample project into design, development and testing hours at a fixed hourly rate.','','quotekit','','HTML · CSS · JavaScript','https://quotekit-studio.yuwanthar.chatgpt.site/'],
+['RoamAtlas','Travel planner / Web app','I built RoamAtlas to turn a list of saved places into a day-by-day trip across multiple cities.','I wanted to see how a trip fits together before booking it. RoamAtlas brings 100 country guides, saved stops and a route map into one workspace. Travelers can plan up to 14 days, print an itinerary and review it offline.','','roamatlas','roamatlas.jpg','Python · JavaScript · SQLite','https://roamatlas.vercel.app/'],
+['QuoteKit Studio','Pricing tools / Web app','I turned spreadsheet formulas into six interactive calculators so customers can see how their choices affect a quote.','A spreadsheet can calculate a price, but customers still have to ask for a new estimate every time the scope changes. I built six demos that show the inputs and the result together. The recording shows how changing the number of bedrooms updates a cleaning estimate.','','quotekit','quotekit.jpg','HTML · CSS · JavaScript','https://quotekit-studio.yuwanthar.chatgpt.site/'],
 ['FrameBot','Local AI / Discord','FrameBot uses my GPU to generate images locally. I send a prompt through Discord and get a PNG back.','I wanted to make images from Discord without paying for each generation. I connected a Python bot to Stable Diffusion 1.5 through PyTorch. The /imagine command accepts a prompt, style, image shape and optional seed. Reusing the settings makes it easier to compare variations. The PC needs to be awake and running the bot.','','framebot','framebot.jpg','Python · PyTorch · Stable Diffusion · Discord'],
 ['MotorScout LK','Web scraping / Telegram','I built a tracker for Sri Lankan vehicle listings so I could spot price drops without reopening the same ads every day.','Python and Beautiful Soup extract listing details from permitted pages. SQLite keeps the asking-price history, notes and shortlist on my PC. Scheduled scans can send matching deals to Telegram. If a scan fails, the schedule pauses for review. I can compare similar listings, but those prices only reflect what sellers ask.','','scout','scout.jpg','Python · Beautiful Soup · SQLite · Telegram'],
 ['MotorFlow','Dealership software / Python','One vehicle record powers a showroom listing, an ad package and a follow-up list for the dealer.','I built a public showroom and a separate dealer workspace. Dealers upload photos and verified specs once, then draft an ad with a template or optional AI assistance. They export the photos and copy, publish manually on the marketplace, and record the listing status, leads and next follow-up date.','','flow','automation.jpg','Python · JavaScript · JSON · OpenAI API'],
 ['MediFind LK','Web app / Supabase','A web app that routes one availability request to multiple pharmacies and collects their replies in one place.','I built a prototype where a patient sends one enquiry and pharmacies can respond with availability. Patients can review replies and call to confirm stock. The demo supports separate patient, pharmacy and admin views. It does not provide live inventory.','MedFindlk','med','med.png','JavaScript · Supabase · Role-based access'],
 ['VentureLink','Marketplace / Supabase','A place for Sri Lankan founders and investors to find each other.','I built separate paths for founders and investors. A founder can publish a business listing, an investor can send a proposal, and both can continue the conversation through direct messages. The MVP focuses on introductions.','','venture','venture.jpg','Supabase · Authentication · Messaging']]
-const captions=['Seven days in Japan','Project estimate','Generation settings and completed request','Listing scan and alert preferences','Dealer automation · Demo inventory','Patient dashboard · Demo mode','Landing page · Website prototype']
+const captions=['Destination browser','Cleaning estimate','Generation settings and completed request','Listing scan and alert preferences','Dealer automation · Demo inventory','Patient dashboard · Demo mode','Landing page · Website prototype']
 function screenshot(i){
  const [name,,,,,key,file]=work[i]
  if(!file)return ''
@@ -158,9 +158,31 @@ const drawFilm=portfolioFilm(filmCanvas,filmImages,reduced)
 let position=0,previousTime=0,playing=false,animation=0,timer
 score.volume=.63
 
+const recordings=work.slice(0,2).map((item,i)=>{
+ const clip=document.createElement('video')
+ clip.muted=true
+ clip.playsInline=true
+ clip.preload='none'
+ clip.src='work/'+item[5]+'.mp4'
+ clip.onseeked=clip.onloadeddata=()=>{if(isMovie()&&!playing)compose()}
+ filmImages[item[5]]=clip
+ return {clip,start:8+i*5,running:false}
+})
+function syncRecordings(){
+ for(const item of recordings){
+  const {clip,start}=item
+  const t=position-start,active=isMovie()&&t>=0&&t<5
+  const run=active&&playing&&!document.hidden
+  if(active&&!clip.seeking&&Math.abs(clip.currentTime-t)>(run ? .24 : .045))clip.currentTime=t
+  if(run===item.running)continue
+  item.running=run
+  if(run)clip.play().catch(()=>{})
+  else clip.pause()
+ }
+}
 function loadFilmImages(){
  if(filmImages.about)return
- const files={about:'about.png',frame:'work/framebot.jpg',flow:'work/flow.jpg',ads:'work/automation.jpg',med:'work/med.png',link:'work/venture.jpg'}
+ const files={roamatlasStill:'work/roamatlas.jpg',quotekitStill:'work/quotekit.jpg',about:'about.png',frame:'work/framebot.jpg',flow:'work/flow.jpg',ads:'work/automation.jpg',med:'work/med.png',link:'work/venture.jpg'}
  for(const [key,path] of Object.entries(files)){
   const image=filmImages[key]=new Image()
   image.onload=()=>{
@@ -185,13 +207,16 @@ document.fonts.ready.then(()=>{
  drawFilm.clearMetrics()
  if(isMovie())compose()
 })
+// Repeat the middle of the score and retain the original ending.
+function scoreTime(){return position<14?position:position-10}
 function syncScore(){
  if(!playing||!sound||!isMovie()||document.hidden){score.pause();return}
- if(Math.abs(score.currentTime-position)>.09)score.currentTime=position
+ if(Math.abs(score.currentTime-scoreTime())>.09)score.currentTime=scoreTime()
  if(score.paused)score.play().catch(()=>{})
 }
 function runFilm(on){
  playing=on
+ syncRecordings()
  previousTime=0
  syncScore()
  filmPlay.textContent=on?'Pause':'Play'
@@ -200,6 +225,7 @@ function runFilm(on){
  if(on&&!document.hidden)animation=requestAnimationFrame(frameFilm)
 }
 function compose(){
+ syncRecordings()
  const label=drawFilm(position)
  if(cue.textContent!==label)cue.textContent=label
  seek.value=position
@@ -219,7 +245,7 @@ function frameFilm(now){
  if(previousTime)position+=(now-previousTime)/1000
  previousTime=now
  if(position>=duration){finishFilm();return}
- if(sound&&!score.paused&&score.readyState>=3&&Math.abs(score.currentTime-position)>.21)score.currentTime=position
+ if(sound&&!score.paused&&score.readyState>=3&&Math.abs(score.currentTime-scoreTime())>.21)score.currentTime=scoreTime()
  compose()
  animation=requestAnimationFrame(frameFilm)
 }
@@ -234,7 +260,7 @@ function jumpFilm(v){
  position=Math.max(0,Math.min(duration,v))
  if(position>=duration){finishFilm();return}
  previousTime=0
- score.currentTime=position
+ score.currentTime=scoreTime()
  compose()
 }
 filmPlay.onclick=()=>{runFilm(!playing);compose()}
@@ -256,6 +282,7 @@ function reel(short=false){
   position=0
   score.currentTime=0
   film.showModal()
+  recordings.forEach(({clip})=>{clip.preload="auto"})
   runFilm(true)
   sizeFilm()
   filmPlay.focus({preventScroll:true})
