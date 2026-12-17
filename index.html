@@ -4,7 +4,7 @@
 <link rel="icon" href="/yr.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="/yr-touch.png" sizes="180x180">
 <meta name="description" content="Yuwantha Rashmika builds Python automations, AI integrations and web applications in Colombo, Sri Lanka. Explore FrameBot, MotorScout LK and more.">
-<link rel="preload" href="portrait.png" as="image"><link rel="stylesheet" href="style.css"><script defer src="film.js?v=8.1"></script><script defer src="app.js?v=8.1"></script><link rel="stylesheet" href="motion.css?v=8.2"><script defer src="screens.js?v=7.4"></script><script defer src="showcase.js?v=7.6"></script><script defer src="motion.js?v=7.9"></script>
+<link rel="preload" href="portrait.png" as="image"><link rel="stylesheet" href="style.css"><script defer src="film.js?v=8.1"></script><script defer src="app.js?v=8.3"></script><link rel="stylesheet" href="motion.css?v=8.2"><script defer src="screens.js?v=7.4"></script><script defer src="showcase.js?v=8.3"></script><script defer src="motion.js?v=8.3"></script>
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yuwi.netlify.app/">
 <meta property="og:title" content="Yuwantha Rashmika | Interactive Portfolio">
@@ -18,29 +18,7 @@
 <meta name="twitter:title" content="Yuwantha Rashmika | Interactive Portfolio">
 <meta name="twitter:image" content="https://yuwi.netlify.app/Yuwantha-Portfolio.jpg">
 <meta name="twitter:image:alt" content="Yuwantha Rashmika — Software Development &amp; Automation">
-<style>
-.yrLatest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4vw;margin:5vw 0 7vw}
-.yrBuild{display:flex;flex-direction:column;align-items:flex-start;scroll-margin-top:90px}
-.yrToy{width:100%;border:1px solid var(--line);background:#191429;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:clamp(300px,28vw,470px);overflow:hidden;border-radius:9px;font:clamp(11px,1vw,15px) DM,monospace;letter-spacing:0}
-.yrRoute{background:linear-gradient(#39245b,#cd91ac 57%,#201832 77%)}
-.yrRoute svg{height:100%;min-height:0;align-self:end}
-.yrTop,.yrControls{display:flex;align-items:center;gap:10px;padding:0 5%;background:#171323}
-.yrTop{height:52px;text-transform:uppercase;justify-content:space-between;border-bottom:1px solid var(--line)}
-.yrControls{height:68px;border-top:1px solid var(--line);gap:6px}
-.yrControls output{margin-left:auto;margin-right:5px;color:var(--a)}
-.yrControls button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;font-size:21px;touch-action:manipulation}
-.yrControls button:hover{background:var(--a);color:var(--bg)}
-.yrControls button:disabled{opacity:.35}
-.yrPrice{display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse,#35295688,#171224),repeating-linear-gradient(115deg,#ad94ff22 0 1px,transparent 1px 12px)}
-.yrPrice output{font:bold clamp(56px,6vw,105px) Inter,sans-serif;letter-spacing:-.075em;color:var(--a)}
-.yrPrice small{font:12px DM,monospace;text-transform:uppercase;letter-spacing:.14em}
-.yrBuild h3{font:bold clamp(32px,3.5vw,68px) Inter,sans-serif;letter-spacing:-.065em;text-transform:none;margin:26px 0 12px}
-.yrBuild p{font:clamp(16px,1.25vw,22px)/1.5 Inter,sans-serif;margin:0 0 22px;max-width:46ch;color:#d8d3e4}
-.yrBuild a{margin-top:auto;border-bottom:1px solid var(--a);padding:10px 0}
-.yrArchive{color:var(--a)}.yrArchive~#links{margin-top:18px}
-@media(max-width:760px){.yrLatest{grid-template-columns:1fr;gap:46px;margin:40px 0 64px}.yrToy{height:clamp(245px,72vw,345px)}.yrControls{padding:0 3%}}
-@media(prefers-reduced-motion:no-preference){.yrBuild:is(:hover,:focus-within) .yrLine{animation:yrTravel 1s linear infinite}@keyframes yrTravel{to{stroke-dashoffset:-30}}}
-</style>
+<style>#links{flex-wrap:wrap}#projects .stage .title{word-break:normal}#quotekit .title{overflow-wrap:normal}</style>
 </head>
 <body>
 <header><a class="logo" href="#top" aria-label="Back home">YR<span>.</span></a><nav><a href="#work">Work</a><a href="#skills">Services</a><a href="#about">About</a><a href="#contact">Contact</a></nav><button class="play" aria-label="Watch the film" aria-haspopup="dialog">▶ <span>Watch the </span>film</button><button style="min-height:44px;touch-action:manipulation" class="sound" aria-pressed="true"><i>▂▅▃▆</i> Sound on</button><button id="menu" aria-expanded="false" aria-haspopup="dialog" aria-controls="indexMenu">Menu <i aria-hidden="true"></i></button></header>
@@ -61,53 +39,7 @@
 </div></section>
 <div class="page">
 <section id="work" data-title="Selected work">
-<div class="grid pad"><label>02 &nbsp; / &nbsp; Project index</label><div class="split"><h2>Selected<br>work<span>.</span></h2><p><strong>Latest releases</strong><br>Plan a trip or price a project. Try the controls below, then open the full apps.</p></div><div class="yrLatest">
-<div class="yrBuild" id="roamatlas">
-<div class="yrToy yrRoute">
-<div class="yrTop">Japan &nbsp; / &nbsp; Sample trip <output id="yrDays">7 days</output></div>
-<svg preserveAspectRatio="none" viewBox="0 0 500 190" width="100%" aria-hidden="true">
-<circle cx="337" cy="76" r="52" fill="#ffd3a6"/>
-<path fill="#846aa0" d="M0 104L93 60 170 95 274 30 408 106 500 65V190H0Z"/>
-<path fill="#f2dcff" d="M215 67L274 30 333 63 290 51 281 59 268 49 256 58 251 54Z"/>
-<path fill="#443960" d="M0 85L78 120 125 89 206 127 320 80 380 116 455 68 500 90V190H0Z"/>
-<path fill="#201832" d="M0 111L108 145 245 106 360 135 500 98V190H0Z"/>
-<path class="yrLine" d="M65 143C133 64 173 158 249 102S380 143 435 75" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>
-<g fill="#fff" stroke="#392651" stroke-width="4"><circle cx="65" cy="143" r="7"/><circle cx="249" cy="102" r="7"/><circle cx="435" cy="75" r="7"/></g>
-<g fill="white" text-anchor="middle" font-family="DM,monospace" font-size="17"><text x="65" y="174">Osaka</text><text x="249" y="135">Kyoto</text><text x="435" y="50">Tokyo</text></g></svg>
-<div class="yrControls">Days per stop <output id="yrStops">2 · 2 · 3</output><button type="button" aria-label="Shorten trip">−</button><button type="button" aria-label="Extend trip">+</button></div>
-</div>
-<h3>RoamAtlas</h3><p>I built a travel planner that turns saved places into a day-by-day route. Explore 100 country guides and plan up to two weeks across multiple stops.</p>
-<a href="https://roamatlas.vercel.app/" target="_blank" rel="noopener">Explore RoamAtlas ↗</a>
-</div>
-<div class="yrBuild" id="quotekit">
-<div class="yrToy yrCalc">
-<div class="yrTop">QuoteKit &nbsp; / &nbsp; Sample quote <span>USD</span></div>
-<div class="yrPrice"><output id="yrTotal">$600</output><small>Project estimate</small></div>
-<div class="yrControls">Hours at $50/hr <output id="yrHours">12</output><button type="button" aria-label="Subtract an hour">−</button><button type="button" aria-label="Add an hour">+</button></div>
-</div>
-<h3>QuoteKit Studio</h3><p>I turned spreadsheet formulas into six web calculators. Customers can change inputs and see how each choice affects their estimate before asking for a quote.</p>
-<a href="https://quotekit-studio.yuwanthar.chatgpt.site/" target="_blank" rel="noopener">Try the calculators ↗</a>
-</div>
-</div>
-<h3 class="yrArchive">Case studies &nbsp; / &nbsp; 01–05</h3>
-<script>
-(()=>{
-function controls(id,value,min,max,draw){
- const pair=document.querySelectorAll(id+' button')
- function update(){pair[0].disabled=value<=min;pair[1].disabled=value>=max;draw(value)}
- pair.forEach((btn,i)=>btn.onclick=()=>{value+=i?1:-1;update()})
- update()
-}
-controls('#roamatlas',7,3,14,n=>{
- document.getElementById('yrDays').value=n+' days'
- document.getElementById('yrStops').value=[0,1,2].map(i=>Math.floor((n+i)/3)).join(' · ')
-})
-controls('#quotekit',12,1,99,n=>{
- document.getElementById('yrHours').value=n
- document.getElementById('yrTotal').value='$'+(n*50).toLocaleString('en-US')
-})
-})()
-</script><div id="links"></div></div>
+<div class="grid pad"><label>02 &nbsp; / &nbsp; Project index</label><div class="split"><h2>Selected<br>work<span>.</span></h2><p>Seven projects, from planning a trip across Japan to turning a spreadsheet into an instant quote.</p></div><div id="links"></div></div>
 <div id="projects"></div></section>
 <section id="idea" data-title="Process" aria-label="Where does time go? Find the repetition. Build a shortcut."><div>
 <div class="typeCard" aria-hidden="true"><span></span><h2></h2><i>Workflow</i><i>Automation</i></div></div></section>

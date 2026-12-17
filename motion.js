@@ -17,11 +17,11 @@ const cases=all('article').map((node,i)=>{
  return {node,stage,info,paint}
 })
 const services=[
- ['AI integrations','I connect local image models to Discord and use language models to draft vehicle ads from verified specs.','PyTorch · Stable Diffusion · OpenAI',[0,2,1]],
- ['Web development','I build responsive apps with separate views for customers and the teams handling their requests.','JavaScript · React · Supabase',[3,4,2]],
- ['Databases & APIs','I use SQL to track changes over time and connect apps to tools like Telegram.','SQL · SQLite · Supabase',[4,1,3]],
- ['Workflow automation','I turn repetitive tasks into scheduled checks, alerts and follow-up lists.','Python · Telegram · Discord',[2,1,0]],
- ['Web scraping','I collect public listing details from permitted pages and compare asking prices across scans.','Python · Beautiful Soup · SQLite',[1,2,4]]
+ ['AI integrations','I connect local image models to Discord and use language models to draft vehicle ads from verified specs.','PyTorch · Stable Diffusion · OpenAI',[2,4,3]],
+ ['Web development','I build responsive apps with separate views for customers and the teams handling their requests.','JavaScript · React · Supabase',[5,6,4]],
+ ['Databases & APIs','I use SQL to track changes over time and connect apps to tools like Telegram.','SQL · SQLite · Supabase',[6,3,5]],
+ ['Workflow automation','I turn repetitive tasks into scheduled checks, alerts and follow-up lists.','Python · Telegram · Discord',[4,3,2]],
+ ['Web scraping','I collect public listing details from permitted pages and compare asking prices across scans.','Python · Beautiful Soup · SQLite',[3,4,6]]
 ]
 services.forEach(([title,body,tags,ids],i)=>{
  const row=document.createElement('button')

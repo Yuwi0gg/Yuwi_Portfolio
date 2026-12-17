@@ -1,3 +1,29 @@
+// Illustrative, read-only walkthroughs for the two latest projects.
+;(()=>{
+ const base=`*{box-sizing:border-box}body{margin:0;background:#faf9f4;color:#142f2d;font:2vw Arial,sans-serif;text-align:left;letter-spacing:0;text-transform:none}
+ header,section,footer,.row{display:flex;align-items:center;justify-content:space-between}
+ header,footer{padding:2.2vw 5vw;font-size:1.55vw;border-bottom:1px solid #8884}
+ strong{font-size:2.5vw;letter-spacing:-.06em}main{padding:4vw 5vw}
+ h1{font:normal 6vw Georgia;margin:1vw 0 2.5vw;letter-spacing:-.055em}
+ small{font:bold 1.4vw monospace;text-transform:uppercase;letter-spacing:.12em}
+ .action{background:#194b40;color:white;border-radius:4vw;padding:1.6vw 2.8vw;font-size:1.8vw}
+ .row{padding:2.4vw 0;border-bottom:1px solid #8884}.row span{flex:1;margin-left:4vw}
+ svg{display:block;width:100%;height:33vw;background:linear-gradient(#603e81,#ffaf9f);border-radius:2vw}
+ footer{margin-top:3vw}h2{font-size:3.2vw;letter-spacing:-.05em}
+ @media(max-width:500px){body{font-size:4vw}header,footer,small,.action{font-size:3vw}header,main,.row{padding:5vw}strong,h2{font-size:5vw}section{display:block}h1{font-size:10vw;margin:3vw 0 6vw}.action{display:inline-block;margin-bottom:4vw;padding:3vw}svg{height:45vw}.row{padding:5vw 0}}`
+ const route=`<svg preserveAspectRatio="none" viewBox="0 0 500 190" width="100%" aria-hidden="true">
+<circle cx="337" cy="76" r="52" fill="#ffd3a6"/>
+<path fill="#846aa0" d="M0 104L93 60 170 95 274 30 408 106 500 65V190H0Z"/>
+<path fill="#f2dcff" d="M215 67L274 30 333 63 290 51 281 59 268 49 256 58 251 54Z"/>
+<path fill="#443960" d="M0 85L78 120 125 89 206 127 320 80 380 116 455 68 500 90V190H0Z"/>
+<path fill="#201832" d="M0 111L108 145 245 106 360 135 500 98V190H0Z"/>
+<path class="yrLine" d="M65 143C133 64 173 158 249 102S380 143 435 75" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>
+<g fill="#fff" stroke="#392651" stroke-width="4"><circle cx="65" cy="143" r="7"/><circle cx="249" cy="102" r="7"/><circle cx="435" cy="75" r="7"/></g>
+<g fill="white" text-anchor="middle" font-family="DM,monospace" font-size="17"><text x="65" y="174">Osaka</text><text x="249" y="135">Kyoto</text><text x="435" y="50">Tokyo</text></g></svg>`
+ const japan=plan=>'<html><body><header><strong>◈ RoamAtlas</strong>Explore　 /　 My trips</header><main><small>East Asia　 /　 Japan</small><section><h1>'+(plan?'Seven days in Japan':'Discover Japan')+'</h1><b class="action">'+(plan?'3 stops · 7 days':'View itinerary ↗')+'</b></section>'+route+(plan?'<h2>Osaka → Kyoto → Tokyo</h2>':'<h2>Save a stop</h2>')+['Osaka','Kyoto','Tokyo'].map((city,i)=>'<div class="row"><b>0'+(i+1)+'</b><span>'+city+'</span>'+(plan?['Days 1 – 2','Days 3 – 4','Days 5 – 7'][i]:['Dotonbori','Arashiyama','Shibuya'][i])+'</div>').join('')+'</main></body></html>'
+ const quote=total=>'<html><body><header><strong>◩ QuoteKit Studio</strong>Calculators　 /　 Project pricing</header><main><small>Freelance calculator　 •　 USD</small><h1>'+(total?'Your estimate':'Project scope')+'</h1><div class="sheet"><section><div><small>'+(total?'Estimated total':'Hourly rate')+'</small><h1>'+(total?'$600':'$50')+'</h1></div><b class="action">'+(total?'12 billable hours':'Calculate estimate ↗')+'</b></section>'+['Design','Development','Testing'].map((task,i)=>'<div class="row"><b>'+task+'</b><span>'+[3,7,2][i]+' hours</span><b>'+(total?['$150','$350','$100'][i]:'−　 +')+'</b></div>').join('')+'</div><footer>Sample project <b>12 hours × $50</b></footer></main></body></html>'
+ demoViews.unshift([base,japan(false),japan(true)],[base+'body{background:#edeff9;color:#202143}h1{font:bold 5.5vw Arial;letter-spacing:-.065em}.action{background:#584ddd}.sheet{background:white;padding:3vw 4vw;border-radius:2vw;box-shadow:0 1vw 4vw #2221550c}.sheet h1{color:#584ddd}.row span{text-align:center;color:#676981}',quote(false),quote(true)])
+})()
 // The parent owns scrolling and input. Project views have no scripts, forms or app connections.
 function createShowcase(){
  const projects=$('#projects')
@@ -6,8 +32,8 @@ function createShowcase(){
  montage.innerHTML='<div class="wall"><div class="wallHead">Selected work <span><button id="playback">Pause Ⅱ</button></span></div><div class="panels"></div><div class="wallFoot">Select a project → <span></span></div></div>'
  projects.before(montage)
  const panels=montage.querySelector('.panels'), phase=montage.querySelector('.wallFoot span')
- const labels=[['Dashboard','Request activity'],['Scan settings','Price drop alerts'],['Dealer overview','Listing automation'],['Patient dashboard','My requests'],['Landing page','Technology listings']]
- const targets=['.activity','#aDrops','.nav button:nth-child(3)','.text-btn[data-nav="requests"]','[data-filter="Technology"]']
+ const labels=[['Explore Japan','Itinerary'],['Project scope','Estimate'],['Dashboard','Request activity'],['Scan settings','Price drop alerts'],['Dealer overview','Listing automation'],['Patient dashboard','My requests'],['Landing page','Technology listings']]
+ const targets=['.action','.action','.activity','#aDrops','.nav button:nth-child(3)','.text-btn[data-nav="requests"]','[data-filter="Technology"]']
  // A phone renders just the active step in the page itself. Never create a
  // browsing context for a miniature screen or keep hidden scenes in memory.
  const compact=matchMedia('(max-width:900px), (pointer:coarse)').matches || navigator.maxTouchPoints>1
@@ -30,8 +56,8 @@ function createShowcase(){
   host.style.cssText='position:absolute;inset:0 auto auto 0;transform-origin:0 0;pointer-events:none'
   const root=host.attachShadow({mode:'open'})
   root.innerHTML='<style>.page{position:relative;display:flow-root;min-height:'+height+'px;color:#111;font:16px system-ui;letter-spacing:normal;text-align:left;text-transform:none}'+css+' *{animation:none!important;transition:none!important;backdrop-filter:none!important} .mobile-nav{display:none!important}</style><div class="page">'+html+'</div>'
-  if(i===1)root.querySelector('#aDrops').checked=hit
-  if(i===4&&hit){
+  if(i===3)root.querySelector('#aDrops').checked=hit
+  if(i===6&&hit){
    root.querySelectorAll('.filter').forEach(a=>a.classList.toggle('active',a.dataset.filter==='Technology'))
    root.querySelectorAll('.business-card').forEach(a=>a.hidden=a.dataset.category!=='Technology')
    root.querySelectorAll('[hidden]').forEach(a=>a.style.display='none')
@@ -66,7 +92,7 @@ function createShowcase(){
    if(!view||hit!==last){
     const w=box.clientWidth,h=box.clientHeight
     if(!w||!h)return
-    width=box.classList.contains('filmView')?(i===0?1226:w/h<.95?440:w/h<1.45?900:1240):portrait?414:w<260?950:i===0?1050:760
+    width=box.classList.contains('filmView')?(i===2?1226:w/h<.95?440:w/h<1.45?900:1240):portrait?414:w<260?950:i===2?1050:760
     scale=w/width;height=Math.round(h/scale)
     last=hit
     view?.remove()
@@ -110,7 +136,7 @@ function createShowcase(){
   function size(){
    const w=box.clientWidth,h=box.clientHeight
    if(!w||!h)return
-   width=portrait?414:w<260?950:w<510&&i!==0?760:1220
+   width=portrait?414:w<260?950:w<510&&i!==2?760:1220
    height=Math.round(h*width/w)
    frames.forEach((f,n)=>{
     previous=-1; f.style.cssText='width:'+width+'px;height:'+height+'px;transform:scale('+w/width+')'
@@ -141,8 +167,8 @@ function createShowcase(){
    if(previous!==+hit){
     previous=+hit
     frames.forEach((a,k)=>a.style.opacity=+(k===n))
-    if(i===1){const check=d.querySelector('#aDrops');if(check)check.checked=hit}
-    if(i===4){
+    if(i===3){const check=d.querySelector('#aDrops');if(check)check.checked=hit}
+    if(i===6){
      d.querySelectorAll('.filter').forEach(a=>a.classList.toggle('active',a.dataset.filter===(hit?'Technology':'All')))
      d.querySelectorAll('.business-card').forEach(a=>a.style.display=hit&&a.dataset.category!=='Technology'?'none':'')
     }
@@ -179,7 +205,7 @@ function createShowcase(){
   io.observe(box)
   return draw
  }
- const groups=[[1,4,3],[2,3,0,4],[4,2,1]].map((ids,j)=>{
+ const groups=[[0,1,5],[4,5,2,6],[6,4,3]].map((ids,j)=>{
   const row=document.createElement('div')
   if(compact)row.style.transition='none'
   row.className='scene '+(j===1?'desktopViews':'phoneViews')

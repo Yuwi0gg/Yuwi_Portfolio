@@ -1,18 +1,21 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],pad=n=>String(n).padStart(2,'0'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const work=[
+['RoamAtlas','Travel planner / Web app','I built RoamAtlas to turn a list of saved places into a day-by-day trip across multiple cities.','I wanted to see how a trip fits together before booking it. RoamAtlas brings 100 country guides, saved stops and a route map into one workspace. Travelers can plan up to 14 days, print an itinerary and review it offline. The preview follows a seven-day trip from Osaka to Tokyo.','','roamatlas','','Python · JavaScript · SQLite','https://roamatlas.vercel.app/'],
+['QuoteKit Studio','Pricing tools / Web app','I turned spreadsheet formulas into six interactive calculators so customers can see how their choices affect a quote.','A spreadsheet can calculate a price, but customers still have to ask for a new estimate every time the scope changes. I built six demos that show the inputs and the result together. This example breaks a sample project into design, development and testing hours at a fixed hourly rate.','','quotekit','','HTML · CSS · JavaScript','https://quotekit-studio.yuwanthar.chatgpt.site/'],
 ['FrameBot','Local AI / Discord','FrameBot uses my GPU to generate images locally. I send a prompt through Discord and get a PNG back.','I wanted to make images from Discord without paying for each generation. I connected a Python bot to Stable Diffusion 1.5 through PyTorch. The /imagine command accepts a prompt, style, image shape and optional seed. Reusing the settings makes it easier to compare variations. The PC needs to be awake and running the bot.','','framebot','framebot.jpg','Python · PyTorch · Stable Diffusion · Discord'],
 ['MotorScout LK','Web scraping / Telegram','I built a tracker for Sri Lankan vehicle listings so I could spot price drops without reopening the same ads every day.','Python and Beautiful Soup extract listing details from permitted pages. SQLite keeps the asking-price history, notes and shortlist on my PC. Scheduled scans can send matching deals to Telegram. If a scan fails, the schedule pauses for review. I can compare similar listings, but those prices only reflect what sellers ask.','','scout','scout.jpg','Python · Beautiful Soup · SQLite · Telegram'],
 ['MotorFlow','Dealership software / Python','One vehicle record powers a showroom listing, an ad package and a follow-up list for the dealer.','I built a public showroom and a separate dealer workspace. Dealers upload photos and verified specs once, then draft an ad with a template or optional AI assistance. They export the photos and copy, publish manually on the marketplace, and record the listing status, leads and next follow-up date.','','flow','automation.jpg','Python · JavaScript · JSON · OpenAI API'],
 ['MediFind LK','Web app / Supabase','A web app that routes one availability request to multiple pharmacies and collects their replies in one place.','I built a prototype where a patient sends one enquiry and pharmacies can respond with availability. Patients can review replies and call to confirm stock. The demo supports separate patient, pharmacy and admin views. It does not provide live inventory.','MedFindlk','med','med.png','JavaScript · Supabase · Role-based access'],
 ['VentureLink','Marketplace / Supabase','A place for Sri Lankan founders and investors to find each other.','I built separate paths for founders and investors. A founder can publish a business listing, an investor can send a proposal, and both can continue the conversation through direct messages. The MVP focuses on introductions.','','venture','venture.jpg','Supabase · Authentication · Messaging']]
-const captions=['Generation settings and completed request','Listing scan and alert preferences','Dealer automation · Demo inventory','Patient dashboard · Demo mode','Landing page · Website prototype']
+const captions=['Seven days in Japan','Project estimate','Generation settings and completed request','Listing scan and alert preferences','Dealer automation · Demo inventory','Patient dashboard · Demo mode','Landing page · Website prototype']
 function screenshot(i){
  const [name,,,,,key,file]=work[i]
+ if(!file)return ''
  return '<img src="work/'+file+'" alt="'+name+' — '+captions[i]+'">'
 }
 work.forEach(([name,type,desc,story,repo,key,art],i)=>{
  $('#links').insertAdjacentHTML('beforeend','<a href="#'+key+'">'+pad(i+1)+' '+name+'</a>')
- $('#projects').insertAdjacentHTML('beforeend','<article id="'+key+'"><div><div class="meta">'+pad(i+1)+' / 05 &nbsp; — &nbsp; '+type+'</div><h2 class="title">'+name+'<span>.</span></h2><p>'+desc+'</p><button class="btn">View project ↗</button></div><button class="art capture '+key+'" aria-label="Enlarge '+name+' screenshot"><span class="display">'+screenshot(i)+'</span><span class="caption">'+captions[i]+' <b>Zoom +</b></span></button></article>')
+ $('#projects').insertAdjacentHTML('beforeend','<article id="'+key+'"><div><div class="meta">'+pad(i+1)+' / '+pad(work.length)+' &nbsp; — &nbsp; '+type+'</div><h2 class="title">'+name+'<span>.</span></h2><p>'+desc+'</p><button class="btn">View project ↗</button></div><button class="art capture '+key+'" aria-label="Enlarge '+name+' screenshot"><span class="display">'+screenshot(i)+'</span><span class="caption">'+captions[i]+' <b>Zoom +</b></span></button></article>')
  $('#'+key+' .btn').onclick=()=>project(i)
  $('#'+key+' .art').onclick=()=>enlarge(i)
 })
@@ -20,6 +23,7 @@ const viewer=document.createElement('dialog')
 viewer.id='viewer'
 document.body.append(viewer)
 function enlarge(i,overview=false){
+ if(!work[i][6])return project(i)
  const file=overview?'flow.jpg':work[i][6]
  viewer.innerHTML='<div><strong>'+work[i][0]+'</strong><button id="magnify">Zoom in +</button><button class="exit">Close ×</button></div><section><img src="work/'+file+'" alt="'+(overview?'Dealer overview with demo inventory':captions[i])+'"></section>'
  viewer.querySelector('.exit').onclick=()=>viewer.close()
@@ -28,9 +32,9 @@ function enlarge(i,overview=false){
 }
 function project(i){
  const [name,type,desc,story,repo,key,art,stack]=work[i]
- show('<label>'+pad(i+1)+' / 05 &nbsp; '+type+'</label><h2>'+name+'</h2><div class=tech>'+stack+'</div><button class="inspect">'+screenshot(i)+'<span>'+captions[i]+' ↗</span></button>'+(i===2?'<button id="overview">View dealer overview ↗</button>':'')+'<p>'+story+'</p>'+(repo?'<a href="https://github.com/Yuwi0gg/'+repo+'">View on GitHub ↗</a>':'<a href="mailto:yuwanthar@gmail.com?subject='+encodeURIComponent(name+' demo')+'">Request a walkthrough ↗</a>')+'<button class=next>Next project &nbsp; / &nbsp; '+work[(i+1)%work.length][0]+' →</button>')
+ show('<label>'+pad(i+1)+' / '+pad(work.length)+' &nbsp; '+type+'</label><h2>'+name+'</h2><div class=tech>'+stack+'</div><button class="inspect">'+screenshot(i)+'<span>'+captions[i]+' ↗</span></button>'+(key==='flow'?'<button id="overview">View dealer overview ↗</button>':'')+'<p>'+story+'</p>'+(work[i][8]?'<a href="'+work[i][8]+'" target="_blank" rel="noopener">Open '+name+' ↗</a>':repo?'<a href="https://github.com/Yuwi0gg/'+repo+'">View on GitHub ↗</a>':'<a href="mailto:yuwanthar@gmail.com?subject='+encodeURIComponent(name+' demo')+'">Request a walkthrough ↗</a>')+'<button class=next>Next project &nbsp; / &nbsp; '+work[(i+1)%work.length][0]+' →</button>')
  window.casePreview($('.inspect'),i)
- if(i===2)$('#overview').onclick=()=>enlarge(i,true)
+ if(key==='flow')$('#overview').onclick=()=>enlarge(i,true)
  $('.next').onclick=()=>project((i+1)%work.length)
 }
 function show(html){$('#content').innerHTML=html;if(!$('#panel').open)$('#panel').showModal();$('#panel').scrollTop=0;$('#panel .close').focus()}
