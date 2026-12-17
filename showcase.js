@@ -303,7 +303,12 @@ function createShowcase(){
   }
   drag=null
  }
- for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,finish)
+ for(const event of ['pointerup','pointercancel'])window.addEventListener(event,finish)
+ // Touch starts with implicit capture on the card. Its loss bubbles when
+ // the strip takes over, but the finger is still dragging the strip.
+ panels.addEventListener('lostpointercapture',e=>{
+  if(e.target===panels)finish(e)
+ })
  panels.addEventListener('click',e=>{if(suppress&&e.detail){e.preventDefault();suppress=false}},true)
  function wall(dt,elapsed){
   const r=panels.getBoundingClientRect()
