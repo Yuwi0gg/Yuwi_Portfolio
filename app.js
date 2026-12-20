@@ -11,7 +11,7 @@ const captions=['Destination browser','Cleaning estimate','Generation settings a
 function screenshot(i){
  const [name,,,,,key,file]=work[i]
  if(!file)return ''
- return '<img src="work/'+file+'" alt="'+name+' — '+captions[i]+'">'
+ return '<img loading="lazy" decoding="async" src="work/'+file+'" alt="'+name+' — '+captions[i]+'">'
 }
 work.forEach(([name,type,desc,story,repo,key,art],i)=>{
  $('#links').insertAdjacentHTML('beforeend','<a href="#'+key+'">'+pad(i+1)+' '+name+'</a>')

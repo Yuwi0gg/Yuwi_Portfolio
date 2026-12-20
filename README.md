@@ -1,8 +1,8 @@
 # Yuwantha Rashmika · Software, IT & Automation
 
-[Portfolio](https://yuwiportfolio.vercel.app/) · [GitHub](https://github.com/Yuwi0gg) · [LinkedIn](https://www.linkedin.com/in/yuwantha-rashmika/)
+[Portfolio](https://yuwantha.is-a.dev/) · [GitHub](https://github.com/Yuwi0gg) · [LinkedIn](https://www.linkedin.com/in/yuwantha-rashmika/)
 
-I’m a software developer based in Colombo, Sri Lanka. I build web applications and automate everyday tasks with Python. This portfolio brings together five projects, from a Discord bot that runs on my own GPU to a vehicle tracker that sends alerts through Telegram.
+I’m a software developer based in Colombo, Sri Lanka. I build web applications and automate everyday tasks with Python. This portfolio brings together seven projects, from a Discord bot that runs on my own GPU to a vehicle tracker that sends alerts through Telegram.
 
 ## Explore the code
 
